@@ -1,0 +1,110 @@
+\begin{thebibliography}{10}
+
+\bibitem{AIKMPY}
+Andris Ambainis, Kazuo Iwama, Akinori Kawachi, Hiroyuki Masuda, Raymond~H. Putra, and Shigeru Yamashita.
+\newblock Quantum identification of {Boolean} oracles.
+\newblock In {\em STACS 2004}, volume 2996 of {\em Lecture Notes in Computer Science}, pages 105--116. Springer, 2004.
+\newblock \href{https://doi.org/10.1007/978-3-540-24749-4_10}{doi:10.1007/978-3-540-24749-4\_10}.
+
+\bibitem{AM}
+Andris Ambainis and Ashley Montanaro.
+\newblock Quantum algorithms for search with wildcards and combinatorial group testing.
+\newblock {\em Quantum Information and Computation}, 14(5--6):439--453, 2014.
+\newblock \href{https://doi.org/10.26421/QIC14.5-6-4}{doi:10.26421/QIC14.5-6-4}.
+
+\bibitem{BBCMW}
+Robert Beals, Harry Buhrman, Richard Cleve, Michele Mosca, and Ronald de~Wolf.
+\newblock Quantum lower bounds by polynomials.
+\newblock {\em Journal of the ACM}, 48(4):778--797, 2001.
+\newblock \href{https://doi.org/10.1145/502090.502097}{doi:10.1145/502090.502097}.
+
+\bibitem{BKSVZ}
+Lars Becker, Ohad Klein, Joseph Slote, Alexander Volberg, and Haonan Zhang.
+\newblock Dimension-free discretizations of the uniform norm by small product sets.
+\newblock {\em Inventiones Mathematicae}, 239(2):469--503, 2025.
+\newblock \href{https://doi.org/10.1007/s00222-024-01306-9}{doi:10.1007/s00222-024-01306-9}.
+
+\bibitem{Belovs}
+Aleksandrs Belovs.
+\newblock Quantum algorithms for learning symmetric juntas via the adversary bound.
+\newblock {\em Computational Complexity}, 24(2):255--293, 2015.
+\newblock \href{https://doi.org/10.1007/s00037-015-0099-2}{doi:10.1007/s00037-015-0099-2}.
+
+\bibitem{BT}
+Mark Bun and Justin Thaler.
+\newblock Approximate degree in classical and quantum computing.
+\newblock {\em Foundations and Trends in Theoretical Computer Science}, 15(3--4):229--423, 2022.
+\newblock \href{https://doi.org/10.1561/0400000107}{doi:10.1561/0400000107}. \href{https://people.cs.georgetown.edu/jthaler/adegFnT.pdf}{Author manuscript, May 2023}.
+
+\bibitem{BV}
+Mark Bun and Nadezhda Voronova.
+\newblock Approximate degree lower bounds for oracle identification problems.
+\newblock In {\em 18th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2023)}, volume 266 of {\em LIPIcs}, pages 1:1--1:24. Schloss Dagstuhl, 2023.
+\newblock \href{https://doi.org/10.4230/LIPIcs.TQC.2023.1}{doi:10.4230/LIPIcs.TQC.2023.1}. Full version \href{https://arxiv.org/abs/2303.03921v2}{arXiv:2303.03921v2}.
+
+\bibitem{CIL}
+Richard Cleve, Kazuo Iwama, Fran{\c{c}}ois {Le Gall}, Harumichi Nishimura, Seiichiro Tani, Junichi Teruyama, and Shigeru Yamashita.
+\newblock Reconstructing strings from substrings with quantum queries.
+\newblock In {\em Algorithm Theory -- SWAT 2012}, volume 7357 of {\em Lecture Notes in Computer Science}, pages 388--397. Springer, 2012.
+\newblock \href{https://doi.org/10.1007/978-3-642-31155-0_34}{doi:10.1007/978-3-642-31155-0\_34}. Full version \href{https://arxiv.org/abs/1204.4691}{arXiv:1204.4691}.
+
+\bibitem{CMPRS}
+Arjan Cornelissen, Nikhil~S. Mande, Subhasree Patro, Nithish Raja, and Swagato Sanyal.
+\newblock Quantum search with generalized wildcards.
+\newblock In {\em 21st Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2026)}, volume 389 of {\em LIPIcs}, pages 3:1--3:20. Schloss Dagstuhl, 2026.
+\newblock \href{https://doi.org/10.4230/LIPIcs.TQC.2026.3}{doi:10.4230/LIPIcs.TQC.2026.3}. Full version \href{https://arxiv.org/abs/2511.04669}{arXiv:2511.04669}.
+
+\bibitem{FGGS}
+Edward Farhi, Jeffrey Goldstone, Sam Gutmann, and Michael Sipser.
+\newblock Bound on the number of functions that can be distinguished with {$k$} quantum queries.
+\newblock {\em Physical Review A}, 60(6):4331--4333, 1999.
+\newblock \href{https://doi.org/10.1103/PhysRevA.60.4331}{doi:10.1103/PhysRevA.60.4331}.
+
+\bibitem{HZL}
+Xiaowei Huang, Shihao Zhang, and Lvzhou Li.
+\newblock Quantum algorithms for learning hidden strings with applications to matroid problems.
+\newblock {\em Theoretical Computer Science}, 981:114255, 2024.
+\newblock \href{https://doi.org/10.1016/j.tcs.2023.114255}{doi:10.1016/j.tcs.2023.114255}.
+
+\bibitem{ITT}
+Kazuo Iwama, Junichi Teruyama, and Shuntaro Tsuyama.
+\newblock Reconstructing strings from substrings: optimal randomized and average-case algorithms.
+\newblock \href{https://arxiv.org/abs/1808.00674v1}{arXiv:1808.00674v1}, 2018.
+
+\bibitem{Kothari}
+Robin Kothari.
+\newblock An optimal quantum algorithm for the oracle identification problem.
+\newblock In {\em 31st International Symposium on Theoretical Aspects of Computer Science (STACS 2014)}, volume~25 of {\em LIPIcs}, pages 482--493. Schloss Dagstuhl, 2014.
+\newblock \href{https://doi.org/10.4230/LIPIcs.STACS.2014.482}{doi:10.4230/LIPIcs.STACS.2014.482}.
+
+\bibitem{LR}
+Troy Lee and J{\'e}r{\'e}mie Roland.
+\newblock A strong direct product theorem for quantum query complexity.
+\newblock {\em Computational Complexity}, 22(2):429--462, 2013.
+\newblock \href{https://doi.org/10.1007/s00037-013-0066-8}{doi:10.1007/s00037-013-0066-8}.
+
+\bibitem{Sherstov}
+Alexander~A. Sherstov.
+\newblock Strong direct product theorems for quantum communication and query complexity.
+\newblock In {\em Proceedings of the Forty-Third Annual ACM Symposium on Theory of Computing (STOC 2011)}, pages 41--50. ACM, 2011.
+\newblock \href{https://doi.org/10.1145/1993636.1993643}{doi:10.1145/1993636.1993643}.
+
+\bibitem{SS}
+Steven~S. Skiena and Gopalakrishnan Sundaram.
+\newblock Reconstructing strings from substrings.
+\newblock {\em Journal of Computational Biology}, 2(2):333--353, 1995.
+\newblock \href{https://doi.org/10.1089/cmb.1995.2.333}{doi:10.1089/cmb.1995.2.333}.
+
+\bibitem{VD}
+Wim van Dam.
+\newblock Quantum oracle interrogation: getting all information for almost half the price.
+\newblock In {\em 39th Annual Symposium on Foundations of Computer Science (FOCS 1998)}, pages 362--367. IEEE Computer Society, 1998.
+\newblock \href{https://doi.org/10.1109/SFCS.1998.743486}{doi:10.1109/SFCS.1998.743486}.
+
+\bibitem{XZL}
+Yongzhen Xu, Shihao Zhang, and Lvzhou Li.
+\newblock Quantum algorithm for learning secret strings and its experimental demonstration.
+\newblock {\em Physica A: Statistical Mechanics and its Applications}, 609:128372, 2023.
+\newblock \href{https://doi.org/10.1016/j.physa.2022.128372}{doi:10.1016/j.physa.2022.128372}.
+
+\end{thebibliography}

@@ -1,0 +1,2588 @@
+\pdfoutput=1
+% The diagram is drawn directly in TeX and needs no EPS conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[textwidth=6.4in,textheight=9.65in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Parity and reconstruction from substring queries},pdfauthor={Quinn Arnold}}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\E}{\mathbb{E}}
+
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{0.6em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\newcommand{\W}{\mathcal W_n}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\parity}{\operatorname{Par}}
+\newcommand{\adeg}{\widetilde{\deg}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Qrec}{Q_{\mathrm{rec}}}
+\newcommand{\Rrec}{R_{\mathrm{rec}}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\prf}{\mathsf{prof}}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\List}{\mathcal L}
+\newcommand{\Tag}[1]{\mathsf{#1}}
+\newcommand{\rot}{\Pi}
+\newcommand{\mc}{\mathcal X}
+\newcommand{\mdict}{\mathsf{Dict}}
+\newcommand{\repL}{\ell_{\rm cut}}
+\newcommand{\repK}{K_{\rm rep}}
+\newcommand{\zs}{\mathcal Z}
+\newcommand{\sigP}{\Phi}
+\newcommand{\urec}{\mu}
+\newcommand{\recwidth}{\ell_{\rm rec}}
+\newcommand{\eptr}{\boldsymbol\omega}
+\newcommand{\opP}{\mathsf H}
+\newcommand{\Rtest}{\mathcal R}
+
+\newcommand{\settings}{\mathcal S}
+\newcommand{\iden}{\mathrm{Id}}
+\newcommand{\types}{\Xi}
+\newcommand{\cut}{\iota}
+\newcommand{\Jbin}{J_{\mathrm{bin}}}
+
+\title{Parity and reconstruction from substring queries}
+\author{Quinn Arnold\thanks{Results obtained with an autonomous AI research system;
+  see ``How this work was produced'' at the end of the paper.}\\[-2pt]
+  \normalsize Bryant University, Smithfield, RI, USA\\[-2pt]
+  \normalsize\texttt{qarnold005@gmail.com}\\[-1.2em]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A substring query asks whether a given word occurs contiguously in a
+hidden $n$-bit string. We prove that quantum reconstruction with error at
+most $1/3$ requires $\Omega(n)$ queries, matching the known $O(n)$ upper
+bound and settling the conjecture of Cleve and coauthors. They stated
+an $\Omega(n/\log^2 n)$ lower bound for reconstruction, and Bun and
+Voronova stated the same bound for the bounded approximate degree
+of parity in the replies. We prove directly that both this degree and
+the quantum query complexity of parity are $\Theta_a(n)$ even at advantage
+$2^{-an}$ over guessing, for every fixed $0<a<1/2$.
+
+For $1\le T\le n$ we determine the optimal worst-case probability $p_T$
+of quantum reconstruction with at most $T$ queries up to a factor
+$2^{O(T)}$, proving $\log_2 p_T=-n+2T\log_2(n/T)+O(T)$.
+For anchored substring queries, which specify a position, we determine
+the bounded approximate degree and quantum query complexity of parity
+at every positive advantage, closing the logarithmic gap at constant error.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the hidden string problem an algorithm must identify an unknown word
+$x\in\bits^n$ by proposing strings and asking, for each, whether it occurs
+somewhere in $x$ as a contiguous substring. The reply is a single bit and
+reports neither where nor how often the string occurs. Skiena and
+Sundaram~\cite{SS} studied this problem as a model of interactive sequencing by
+hybridization and showed how to reconstruct $x$ by growing a known substring
+one symbol at a time, using only linearly many of the $2^{n+1}-1$
+possible questions. Cleve et al.~\cite[Theorem~1]{CIL} gave an exact
+quantum algorithm using $3n/4+O(\sqrt n\log n)$ queries and conjectured
+that quantum reconstruction requires linearly many queries.
+
+Cleve et al.~\cite[Theorem~2]{CIL} stated an $\Omega(n/\log^2 n)$ lower bound for quantum
+reconstruction, and Bun and Voronova~\cite[full version, Corollary~21]{BV}
+stated the corresponding bound for the bounded approximate degree of
+parity in the replies. Both arguments pass through an encoding of
+anchored queries, which specify where the substring must occur.
+Our lower bounds are direct and do not rely on that encoding, whose
+alignment properties we discuss in \cref{app:procedures}.
+
+The difficulty of handling all query lengths is illustrated by
+Cleve et al.~\cite[Theorem~3]{CIL}, whose quantum lower bound becomes
+linear if queries of lengths from $\log n-1-2\log\log n$ through
+$3\log n$ are excluded. Even a single reply at these lengths can have large degree in the
+hidden bits. For example, if we separate blocks of $\lceil\log n\rceil$ free
+bits by zeros and fill any unused positions with zeros, asking for $1^{\lceil\log n\rceil}$
+computes the OR of the block ANDs. Its multilinear expansion contains
+the product of all the free bits, of degree $\Theta(n)$ when we use as many
+blocks as will fit.
+
+On consistent reply arrays, parity has an exact degree-one representation,
+since we can sum the full-length equality coordinates indexed by words
+of odd weight. This polynomial takes the value $2^{n-1}$ on the all-ones
+array, whereas a quantum algorithm defines an acceptance probability even
+when the replies are inconsistent. We show that requiring the
+approximant to stay bounded off the promise costs a factor of order $n$ in
+degree, even for advantages as small as $2^{-an}$ for fixed $0<a<1/2$.
+
+We handle queries without positions by encoding paths in a permutation
+network and counting their endpoints, with a plus sign for a start and
+a minus sign for an end. Once the switches are set, the multiset of signed
+endpoints of any collection of paths following those switches determines
+how often the paths use each edge, even if we forget which start goes
+with which end. The distinction matters because a multiset of $o(n)$
+endpoints among $O(n)$ possibilities takes only $o(n)$ bits to describe,
+whereas listing the endpoints in order could cost a logarithm per endpoint.
+The same counting principle gives bounds for quantum reconstruction with
+few queries and for parity with specified positions.
+
+\subsection{Model}
+
+A \emph{word query} to the substring oracle for $x\in\bits^n$ specifies
+$w\in\W=\bigcup_{j=0}^n\bits^j$ and receives the reply
+$Y_w(x)=\ind\{w\text{ occurs contiguously in }x\}$, with the empty word
+always receiving the answer one.
+An \emph{interval query} to the \emph{anchored substring oracle} of
+Cleve et al.~\cite[full version, Definition~2]{CIL} specifies both a
+nonempty interval $I$ in $\{1,\ldots,n\}$ and a word $w$ of length
+$\abs I$, and receives $Y_{I,w}(x)=\ind\{x_I=w\}$. We denote the set of
+admissible questions for the anchored oracle by $\mathcal I_n$, so that
+each coordinate is indexed by a pair $(I,w)$.
+Our address conventions differ from
+some earlier formulations only by coordinates with known constant replies,
+including empty patterns and infeasible intervals. Adding or deleting
+such coordinates preserves both query complexity and bounded approximate
+degree, as explained in \cref{app:procedures}. Unless otherwise indicated
+we use word queries and measure cost in the hidden length $n$, although
+the word reply array $Y(x)$ has $N=2^{n+1}-1$ entries.
+Throughout the paper $\log$ denotes the base-two logarithm and $\ln$
+the natural logarithm.
+
+Our main decision problem is to predict $\parity(x)=x_1\oplus\cdots\oplus x_n$
+with advantage $0<\gamma\le1/2$, or equivalently with error at most
+$\eps=1/2-\gamma$. For a finite question set $\mathcal Q$ with reply
+array $Y(x)\in\bits^{\mathcal Q}$, the \emph{bounded approximate degree}
+$\adeg_\eps(f)$ of a predicate $f\colon\bits^n\to\bits$ is the least
+total degree of a real polynomial $P$ satisfying
+\begin{equation}\label{eq:promise}
+ \begin{aligned}
+    \abs{P(Y(x))-f(x)}&\le\eps &&(x\in\bits^n),\\
+    -\eps\le P(y)&\le1+\eps &&(y\in\bits^{\mathcal Q}).
+ \end{aligned}
+\end{equation}
+Taking $\mathcal Q=\W$ for word queries or $\mathcal Q=\mathcal I_n$
+for interval queries gives the two measures that Bun and
+Voronova~\cite[Definition~3]{BV} call \emph{approximate degree} for
+$0<\eps<1/2$. We include $\eps=0$ for
+exact algorithms and add \emph{bounded} to emphasize the second condition,
+which applies even to inconsistent arrays. Bun and Thaler~\cite[author manuscript, \S7.3.2]{BT}
+explain the role of this condition in approximating partial functions.
+
+Let $Q_\eps(g),R_\eps(g),D(g)$ denote the quantum, randomized and deterministic
+query complexities of computing $g(x)$, where the first two require success
+probability at least $1-\eps$ on every input and the last requires certainty.
+In reconstruction $g(x)=x$, so the entire output must be correct, and we write
+$\Qrec(\sigma),\Rrec(\sigma)$ for the quantum and randomized costs of recovery
+at any success probability $\sigma\in(0,1]$, including values below $1/2$.
+
+We charge the maximum number of queries along any branch and allow a
+randomized algorithm to use a finite mixture of decision trees. In the standard quantum query model~\cite{BBCMW} the oracle acts by
+$\ket{w,i,b}\mapsto\ket{w,i\oplus y_w,b}$ on the query, target and
+workspace registers, with $w\in\mathcal Q$. The bounds also hold for algorithms using intermediate
+measurements and classical control, as shown in \cref{app:procedures}.
+
+If the value of $g$ determines parity, a procedure for $g$ also predicts
+parity by decoding its output, so
+\begin{equation}\label{eq:costs}
+ \adeg_\eps(\parity)\le\min\{2Q_\eps(g),R_\eps(g)\},
+ \qquad Q_\eps(g)\le R_\eps(g)\le D(g)\le 2n .
+\end{equation}
+The first inequality holds for any predicate determined by $g$, since
+the acceptance probability lies in $[0,1]$ on the entire answer cube and
+has degree at most $T$ for a randomized tree of depth $T$ and $2T$ for
+a quantum procedure making $T$ queries. We prove these comparisons in
+\cref{app:procedures}, including the $2n$ count for reconstruction by
+extension and the degree bound of $T$ for quantum amplitudes used in
+\cref{sec:budget}.
+
+\subsection{Results}
+
+\paragraph{What is new.}
+With all query lengths allowed, parity requires linear bounded approximate
+degree even at exponentially small advantage, and the same lower bound
+applies to quantum reconstruction. At constant error our result
+improves on the rates stated for ordinary words by a factor of $\log^2 n$
+and on the interval bounds by a factor of $\log n$ (\cref{tab:bounds}).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Work & Query & Quantity & Bound\\
+\midrule
+Cleve et al.~\cite{CIL} & word & quantum reconstruction & $\Omega(n/\log^2 n)\,{}^{\dagger}$\\
+Bun--Voronova~\cite{BV} & word & parity degree, quantum parity & $\Omega(n/\log^2 n)\,{}^{\dagger}$\\
+Cleve et al.~\cite{CIL} & interval & quantum reconstruction & $\Omega(n/\log n)$\\
+Bun--Voronova~\cite{BV} & interval & parity degree, quantum parity & $\Omega(n/\log n)$\\
+Cornelissen et al.~\cite{CMPRS} & interval & quantum parity (new proof) & $\Omega(n/\log n)$\\
+\addlinespace[2pt]
+\Cref{thm:main} & word & parity degree, quantum parity & $\Omega(n)$\\
+ & word & quantum reconstruction & $\Omega(n)$\\
+\Cref{thm:interval} & interval & parity degree, quantum parity & $\Omega(n)$\\
+\bottomrule
+\end{tabular*}
+\caption{Lower bounds at error $1/3$, with degree denoting bounded approximate
+degree in the replies. The two rows marked $\dagger$ give the bounds
+stated via the encoding discussed in \cref{app:procedures}.}
+\label{tab:bounds}
+\end{table}
+
+For interval reconstruction Cleve et al.~\cite[full version, Lemma~7]{CIL}
+proved an $\Omega(n/\log n)$ lower bound by the adversary method.
+The proposed passage to word queries encodes the positions in a string
+of length $O(n\log n)$~\cite[full version, Appendix~B.2]{CIL}.
+Bun and Voronova~\cite[full version, Claim~20 and Corollary~21]{BV}
+invoke this encoding for the degree bound they state for word queries,
+$c_1n/\log^2 n-c_2\log(1/\gamma)$. For any constants $c_1,c_2>0$
+this expression becomes negative at $\gamma=2^{-an}$ for fixed $a>0$
+and sufficiently large $n$, whereas the next theorem gives a linear
+bound throughout the range $0<a<1/2$.
+
+\Needspace{11\baselineskip}
+\begin{theorem}\label{thm:main}
+For every $0<a<1/2$ there is a constant $c_a>0$ such that, for all sufficiently
+large $n$ and $2^{-an}\le\gamma\le1/2$,
+\[
+                    c_a n<\adeg_\eps(\parity)\le2n .
+\]
+For any $g$ whose value determines $\parity(x)$, including parity and reconstruction,
+\[
+  c_a n/2<Q_\eps(g)\le R_\eps(g)\le D(g)\le 2n,\qquad R_\eps(g)>c_a n .
+\]
+\end{theorem}
+
+For every $a$ in the theorem the sufficient threshold $n_0(a)$ in
+\eqref{eq:threshold} exceeds $2^{36000}$, and the proof gives
+$c_a=\tau^2/(6J_q\,128^2)<2^{-36}$ with $\tau=1-2a$,
+$h=\lceil8/\tau\rceil$, $q=2^h$ and $J_q=3q^2$.
+At error $1/3$ the bounds hold with $c=10^{-8}$ for every $n\ge1$
+(\cref{app:binary}; the bound is trivial below $10^8$).
+For $a=1/1440$ the binary construction allows us to replace the general
+constant by $10^{-8}$ starting at $n=1680$ for all $\gamma\ge2^{-n/1440}$.
+
+\paragraph{Reconstruction at small success probabilities.}
+How much better than a uniform guess can a quantum algorithm do when
+it has too few queries to recover the word with constant probability? Let $p_T$ be the supremum of the
+worst-case probabilities of recovering the entire word with at most $T$
+quantum word queries.
+
+\begin{theorem}\label{thm:recovery}
+Uniformly for $1\le T\le n$, the optimal quantum success probability
+satisfies
+\[
+                 \log p_T=-n+2T\log(n/T)+O(T),
+\]
+whereas every randomized algorithm with the same query budget has
+worst-case success probability at most $2^{T-n}$.
+\end{theorem}
+
+When $T=o(n)$ this gives $\log(2^n p_T)=(2+o(1))T\log(n/T)=o(n)$, so
+even success $2^{-cn}$ for fixed $0<c<1$ requires $\Omega_c(n)$ quantum
+queries, giving a second proof of the reconstruction conjecture. At
+$T=\Theta(n)$ the estimates allow linear slack in $\log p_T$, and the
+query threshold for exact recovery remains open, the best upper bound
+being the $3n/4+O(\sqrt n\log n)$ of Cleve et al.~\cite{CIL}.
+
+The factor of two in \cref{thm:recovery} is easiest to interpret by
+comparing word queries with queries to individual bits. With $T$ such
+quantum bit queries the optimal recovery probability is
+$2^{-n}\sum_{j=0}^T\binom nj$, by van Dam~\cite{VD} and Farhi
+et al.~\cite{FGGS}, and the bounds
+\[
+   (n/T)^T\le\binom nT\le\sum_{j=0}^T\binom nj\le(n/T)^T(1+T/n)^n
+\]
+follow from the product formula for $\binom nT$ and the binomial theorem
+with argument $T/n$. Thus for $T=o(n)$ word queries double the leading
+logarithmic gain over guessing, because a quantum algorithm can exploit
+both endpoints of a match even though neither endpoint is reported.
+For example, one quantum word query raises the probability of guessing the
+entire string from $2^{-n}$ to $\Theta(n^2 2^{-n})$, while one quantum bit
+query raises it to $(n+1)2^{-n}$.
+
+\paragraph{From reconstruction to prediction.}
+Recovery with success $2\gamma$ yields advantage $\gamma$ for any predicate
+at the cost of one extra query, since we can test the entire candidate
+and return its label on a hit and a fair bit on a miss. Applying this
+observation to the algorithm in \cref{thm:recovery} gives the quantum
+bounds below, while a guessing argument gives the randomized bounds.
+For the next two theorems we use the parameters
+$\lambda=\log(2+\gamma2^n)$ and $\urec=\log(2+n/\lambda)$.
+Up to an additive constant, $\lambda$ measures the logarithmic gain
+in success probability required over uniform guessing, and inverting
+$2T\log(n/T)+O(T)$ introduces the divisor $\urec$.
+
+\begin{theorem}\label{thm:upper}
+For every predicate $f\colon\bits^n\to\bits$
+the costs of predicting $f(x)$ with advantage $\gamma$ and of recovering
+$x$ with success probability $2\gamma$ satisfy
+\[
+ \begin{aligned}
+    R_\eps(f),\ \Rrec(2\gamma)&=O(1+\lambda),\\
+    Q_\eps(f),\ \Qrec(2\gamma),\ \adeg_\eps(f)&=O(1+\lambda/\urec).
+ \end{aligned}
+\]
+The approximating polynomial can be chosen to lie in $[0,1]$ on the
+entire Boolean cube.
+\end{theorem}
+
+\paragraph{Explicit constants.}
+In \cref{thm:recovery} the error in $\log p_T$ is at most $64T$ in absolute
+value, since we prove the finite bounds
+\begin{equation}\label{eq:recovery}
+        \left(\frac{n}{64T}\right)^{2T}\le 2^n p_T
+               \le\left(\frac{2^{32}n}{T}\right)^{2T}
+\end{equation}
+and give an algorithm attaining the lower guarantee. In \cref{thm:upper}
+one may take the constants $5$ for both randomized costs, $5\cdot10^7$
+for both quantum costs and $10^8$ for the degree.
+
+For $\gamma 2^n\ge2$ the randomized bounds agree in order with the
+$O(n-\log(1/\gamma))$ bounds stated by Bun and Voronova~\cite[full version,
+Section~1.2 and Appendix~A.2]{BV} for parity at advantage $\gamma$ and
+reconstruction at success $\gamma$. Both reconstruction bounds in
+\cref{thm:upper} are tight up to constants when $2\gamma>2^{-n}$, as we show
+in \cref{sec:trade}, and at or below that threshold guessing suffices. At
+$\gamma=2^{-n+\sqrt n}$, for instance, success $2\gamma$ costs
+$\Theta(\sqrt n)$ randomized queries but only $\Theta(\sqrt n/\log n)$ quantum
+queries. Whether the quantum and randomized costs of predicting parity with
+word queries ever differ in order remains open.
+
+\paragraph{Parity with specified positions.}
+For the anchored substring oracle we can determine the cost of parity at
+every advantage, including those for which \cref{thm:main} leaves a gap
+for word queries.
+
+\begin{theorem}\label{thm:interval}
+For all $n\ge1$ and $0<\gamma\le1/2$, with $Y$ the interval reply array,
+the bounded approximate degree and quantum query complexity of parity are
+both $\Theta(1+\lambda/\urec)$, and its randomized query complexity is
+$\Theta(1+\lambda)$, with $\lambda,\urec$ as defined before \cref{thm:upper}.
+\end{theorem}
+
+At constant error \cref{thm:interval} improves the $\Omega(n/\log n)$
+degree bound of Bun and Voronova~\cite[full version, Theorem~19]{BV}
+to $\Theta(n)$. Cornelissen et al.~\cite[Theorems~1 and~18]{CMPRS}
+reproved the quantum lower bound by characterizing the cost of parity
+for general families of index sets. For the family $\mathcal C$ of contiguous blocks their bounds left a
+gap of $cn/\log n\le\operatorname{val}_{\mathcal C}\le n$ for the optimum
+in their characterization. Our theorem closes this gap by giving
+$\operatorname{val}_{\mathcal C}=\Theta(n)$, even when intervals may
+wrap around (\cref{app:prefix}).
+
+The Lean~4 formalization described in \cref{app:lean} covers
+\cref{thm:main,thm:recovery,thm:upper},
+using different quantum algorithms for \cref{thm:upper}, while
+\cref{thm:interval} is proved on paper in
+\cref{sec:interval,app:prefix}.
+
+\subsection{Related work}
+
+An interval query is a special case of search with wildcards, in which
+one may test an assignment on any subset of the positions. For unrestricted
+wildcards, Ambainis and Montanaro~\cite[Theorem~1 and its proof]{AM} give a
+quantum reconstruction algorithm using $O(\sqrt n\log n)$ queries in
+expectation on every input. As Cornelissen et al.~\cite[\S1.3]{CMPRS}
+observe, the group testing theorem of Belovs~\cite[Theorem~3]{Belovs}
+implies an $O(\sqrt n)$ bounded-error upper bound for wildcards, since
+testing an all-zero assignment tells us whether the selected positions
+meet the support of the word. Huang, Zhang and
+Li~\cite{HZL} consider a different hidden string problem, in which a pair of
+equal-weight words at Hamming distance two is learned from maximum inner
+product or subset queries.
+
+Reconstruction from word queries is also an instance of the oracle
+identification problem of Ambainis et al.~\cite{AIKMPY}, in which one learns a
+Boolean array of length $N$ known to lie in a family of size $K$.
+For $2\le K\le N$, the algorithm of Ambainis et al.~\cite{AIKMPY}
+and the search lower bound give a worst-case bounded-error quantum cost
+of $\Theta(\sqrt K)$ over such families. Kothari~\cite[Proposition~2 and
+Theorem~2]{Kothari} summarizes this argument and establishes the bound
+$\Theta(\sqrt{N\log K/(1+\log(N/\log K))})$ for $N<K\le2^N$. In our case
+$K=2^n<N$ for $n>0$, so the worst family of our size costs $\Theta(2^{n/2})$
+queries, while the substring family costs $\Theta(n)$.
+
+Strong direct product theorems also deal with small success probabilities,
+but for many independent instances of a Boolean function. In that setting
+worst-case quantum success in solving all of them decays exponentially
+when the queries per instance fall below a sufficiently small multiple of
+its approximate degree~\cite{Sherstov} or quantum query complexity~\cite{LR}.
+These theorems do not apply directly here, since a single word query can
+span many blocks of the hidden word.
+
+For the degree lower bound we extract coefficients directly from the
+approximating polynomial, whereas the usual dual approach seeks a witness
+orthogonal to all low-degree polynomials~\cite[author manuscript, \S6]{BT}.
+
+\crefformat{method}{#2``\nameref*{sec:method}''#3}
+The results were obtained with an autonomous AI research system, as
+described in the closing section, \cref{sec:method}.
+
+\section{Endpoints and polynomial estimates}\label{sec:overview}
+
+The common step in our lower bounds is to count how many different
+monomials can contribute after we express a reply in variables attached
+to positions or edges. We start in \cref{sec:interval} with intervals,
+where the two multisets of endpoints tell us how many times each bit
+is tested. In \cref{sec:budget} we recover a similar description for
+word queries by restricting attention to a large class of inputs on
+which we know which substrings repeat. For parity with word queries
+we need a class with more structure, and in
+\cref{sec:two,sec:contribution,sec:rate} we construct it by writing
+paths in a network as binary words.
+
+\paragraph{Signs and coefficients.}
+For either oracle, given a polynomial $P$ satisfying \eqref{eq:promise}
+for parity, we pass to the signed form $1-2P$ and replace each positive
+power of an answer variable by its first power. The resulting multilinear
+polynomial $\sigP$ has degree at most $d=\deg P$, where $d\ge1$ since
+both parities occur. On the Boolean cube $\sigP$ agrees with $1-2P$, so
+the two inequalities in \eqref{eq:promise} imply, by $1+2\eps\le2$ and
+$1-2\eps=2\gamma$,
+\begin{equation}\label{eq:margin}
+ \abs{\sigP(y)}\le2\quad(y\in\bits^{\mathcal Q}),\qquad
+              (-1)^{\parity(x)}\sigP(Y(x))\ge2\gamma .
+\end{equation}
+
+We shall extract Laurent coefficients by multiplying by the inverse
+monomial and averaging each variable independently over roots of unity
+of a common order larger than every absolute coordinate frequency after
+the shift.
+The geometric sum kills each nonzero frequency, leaving just the desired
+coefficient, whose modulus is thus bounded by the supremum on the torus.
+Our applications require such estimates for polynomials whose bounds
+are given only at Boolean points, with a cost depending on the degree
+but independent of the number of variables. The product-set inequality
+of Becker et al.~\cite{BKSVZ} with sampling set $\{0,1\}$ on each axis
+gives such an estimate at radius one, and the next argument supplies
+explicit constants for every radius.
+
+\begin{lemma}\label[lemma]{lem:complex}
+If a complex multilinear polynomial $\mathcal B$ in finitely many variables
+has degree at most $d$ and satisfies $\abs{\mathcal B}\le K_0$ on the
+Boolean cube, then for every $H\ge0$,
+\[
+                 \abs{\mathcal B(z)}\le2K_0[8(H+1)]^d
+                 \qquad(\abs{z_i}\le H\text{ for all }i).
+\]
+\end{lemma}
+
+\begin{proof}
+We extend the bound first to the real unit cube and then to $z$ by a
+single Laurent substitution that sends the unit circle into this cube.
+At a point of the real cube, multilinearity expresses the value of
+$\mathcal B$ as its expectation on independent bits with those means,
+so the modulus there is at most $K_0$.
+
+Our substitution must be real on the unit circle and equal to $z_i$ at
+a common interior point $\theta$, so we try an expression of the form
+$1/2+v_i\zeta+\overline v_i/\zeta$. Writing $\varphi_i$ for this
+expression times $\zeta$ and solving
+$v_i\theta^2+\overline v_i=\theta(z_i-1/2)$ together with its conjugate
+gives the choice
+\[
+ \theta=\frac{1}{8(H+1)},\quad \beta_i=z_i-\tfrac12,\quad
+ v_i=\frac{\theta(\overline{\beta_i}-\theta^2 \beta_i)}{1-\theta^4},\quad
+ \varphi_i(\zeta)=\zeta/2+v_i\zeta^2+\overline v_i .
+\]
+As $\theta\le1/8$ and $\theta\abs{\beta_i}\le1/8$, we have
+$\abs{v_i}\le\theta\abs{\beta_i}/(1-\theta^2)\le1/4$, which ensures
+\[
+ \varphi_i(\zeta)/\zeta=1/2+2\operatorname{Re}(v_i\zeta)\in[0,1]
+                  \qquad(\abs\zeta=1),
+\]
+while our choice gives $\varphi_i(\theta)=\theta z_i$.
+Because each monomial uses at most $d$ variables, the expression
+$\zeta^d\mathcal B((\varphi_i(\zeta)/\zeta)_i)$ is an ordinary polynomial
+of modulus at most $K_0$ on the circle. Every coefficient therefore has
+modulus at most $K_0$ by the phase average, and summing the geometric
+majorant at $\theta$ gives
+$\theta^d\abs{\mathcal B(z)}\le K_0/(1-\theta)\le2K_0$.
+\end{proof}
+
+\section{Parity with specified intervals}\label{sec:interval}
+
+\begin{proof}[Proof of \cref{thm:interval}]
+We first bound the parity correlation of a polynomial satisfying
+\eqref{eq:promise} on interval replies, then count the contributions
+of the leaves of a randomized tree. The algorithms proving the three upper bounds in
+\cref{app:prefix} use only queries anchored at the first position.
+
+\paragraph{Which monomials contribute?}
+For a polynomial $P$ of degree $d$ on the interval replies and its
+signed form $\sigP$, summing the margins in \eqref{eq:margin} over the $2^n$ hidden words gives a lower bound
+on the unnormalized parity correlation
+\[
+      \mathcal K=\sum_{x\in\bits^n}(-1)^{\parity(x)}\sigP(Y(x))
+                   \ge 2\gamma 2^n .
+\]
+Consider a monomial $\prod_{(I,w)\in E}y_{I,w}$ in $\sigP$, with
+$\abs E\le d$, and suppose its intervals miss some position $i$.
+Flipping bit $i$ then pairs equal values of the monomial with opposite
+signs in $\mathcal K$.
+If two tests prescribe different bits at the same position, the monomial
+vanishes on all inputs. In the remaining case it is one at exactly one
+word, so its contribution to $\mathcal K$ is its coefficient times the
+parity sign of that word.
+
+For each $i$ let $\omega_i$ count the tests in $E$ covering $i$, and
+write $\eptr=(\omega_1,\ldots,\omega_n)$. The number of intervals starting
+at or before $i$ minus the number ending strictly before $i$ equals
+$\omega_i$, so the two endpoint multisets determine $\eptr$ without
+any pairing information. Each multiset can be padded with zeros to size
+$d$ and has at most $\binom{n+d}{d}$ possible values. Thus there are at
+most $\binom{n+d}{d}^2$ vectors, and we need only those with all entries
+positive. We count a vector just once even if several endpoint choices
+give it, as happens when an interval is split into adjacent parts.
+
+\paragraph{Recovering all signs for one vector.}
+For a fixed positive vector $\eptr$ we index the bits of each pattern
+$w$ by the positions in its interval $I$ and make the substitution
+\[
+             y_{I,w}=\prod_{i\in I} z_i\,\xi_i^{w_i},\qquad
+                          \abs{z_i}=\abs{\xi_i}=1 .
+\]
+The variables $z_i$ record coverage, while each $\xi_i$ counts the
+tests that prescribe one at position $i$. Thus a monomial with the
+chosen coverage becomes $z^{\eptr}\prod_i\xi_i^{b_i}$ when $b_i$ of its
+$\omega_i$ tests at $i$ prescribe one. Multiplying by
+$z^{-\eptr}$ and averaging the $z_i$ independently over roots of unity
+of order $d+1$ removes every other coverage vector, since all entries
+lie between zero and $d$.
+
+A second average, this time taking each $\xi_i$ independently over the
+$\omega_i$ roots of $-1$, supplies the required sign. Since
+$0\le b_i\le\omega_i$, the geometric sum at position $i$ gives
+\[
+ \E\,\xi_i^{b_i}
+  =\frac{1}{\omega_i}\sum_{j=0}^{\omega_i-1}
+        \mathrm e^{\pi\mathrm i(2j+1)b_i/\omega_i}
+  =\begin{cases}
+       1 & b_i=0,\\
+       0 & 0<b_i<\omega_i,\\
+      -1 & b_i=\omega_i .
+    \end{cases}
+\]
+For example, at a position covered twice, averaging over $\mathrm i$
+and $-\mathrm i$ gives $1$ for two zeros, $-1$ for two ones and $0$ for
+a disagreement. In general a conflict kills the monomial, while consistent tests
+give $(-1)^{\parity(x)}$ for the unique word they specify. Thus the two
+averages recover exactly the contribution of $\eptr$ to $\mathcal K$.
+
+Since the substituted coordinates have modulus one and
+$\abs{\sigP}\le2$ on the Boolean cube, \cref{lem:complex} with $K_0=2$
+and $H=1$ bounds the integrand by $4\cdot16^d$, independently of $\eptr$.
+Summing this bound over the distinct positive coverage vectors and
+comparing with the required correlation yields
+\[
+       2\gamma 2^n\le\mathcal K\le4\cdot16^d\binom{n+d}{d}^{\!2}.
+\]
+Taking logarithms and using $\binom{n+d}{d}\le[\mathrm e(1+n/d)]^d$ and $d\ge1$,
+we obtain $\lambda=\log(2+\gamma2^n)\le C d\log(2+n/d)$ for an absolute $C$.
+The dependence on $d$ inside the logarithm is harmless, since for
+$v=\lambda/d\ge1$ the inequality $2+n/d\le v(2+n/\lambda)$ gives
+$v\le C(\urec+\log v)$. For $v$ large enough that $C\log v\le v/2$,
+this forces $v\le2C\urec$, and bounded $v$ also satisfies $v=O(\urec)$
+since $\urec\ge1$. Thus $d=\Omega(1+\lambda/\urec)$, and the quantum
+lower bound follows by applying the acceptance argument of
+\cref{app:procedures} to the interval oracle.
+
+\paragraph{Randomized trees.}
+For a depth-$T$ tree the output sign, equal to $+1$ for zero and
+$-1$ for one, is a signed sum of the leaf indicators. Each indicator
+is a product of at most $T$ answers or their complements and expands
+into at most $2^T$ signed monomials. Each monomial has unnormalized parity correlation of modulus
+at most one by the cancellation argument above. Summing over the at most
+$2^T$ leaves and averaging over the trees bounds the correlation of the
+expected output sign by $4^T$. Its signed margin on every word is at
+least $2\gamma$, so $2\gamma 2^n\le4^T$. Since a zero-query algorithm
+cannot have positive advantage on both parities, $T\ge1$ and hence
+$T=\Omega(1+\lambda)$, completing the lower bounds.
+\end{proof}
+
+\section{Reconstruction with a fixed query budget}\label{sec:budget}
+
+With $1\le T\le n$ queries, a deterministic tree recovers at most one
+word per leaf, so averaging over trees bounds the sum of randomized
+success probabilities by $2^T$ and the worst-case probability by $2^{T-n}$.
+This proves the randomized bound in \cref{thm:recovery}, which is tight
+up to a constant factor by \cref{app:randomized}.
+
+Applying the monomial-counting argument of Farhi et al.~\cite{FGGS}
+directly to the substring answer array gives a bound larger than the
+number of possible hidden words already at $T=1$. Even on one word, say
+$0^{\lfloor n/2\rfloor}1^{\lceil n/2\rceil}$, the $\lfloor n^2/4\rfloor$
+pairs of endpoints across the transition give distinct substrings.
+For $n\ge4$ one can choose $T$ of these in $(n^2/T)^T$ ways up to factors
+exponential in $T$, by the binomial estimates in the introduction.
+Factoring the replies will bring this down to $(n/T)^{2T}$ by letting
+us specify the $2T$ endpoints without recording their pairing.
+
+For the upper bound on quantum success we find $2^{n-O(T)}$ inputs with the same repeated substrings from a
+certain length on. Each other long word occurs at most once per input,
+letting us factor its reply throughout the class as a monomial in the answers
+so that prepending a bit changes the exponent independently of any right
+extension.
+Thus at a fixed input each surviving exponent is a sum of vectors for
+starts, ends and short answers, whose choices we count separately.
+Since different words have orthogonal output spaces, summing over a
+large class turns this count into a bound on average success. For the lower
+bound, the algorithm superposes endpoint pairs around a central substring
+so that, when this substring is unique, all contributions to the true
+candidate's amplitude have the same sign.
+
+\subsection{A bound on the sum of success probabilities}
+
+We can count the exponents that survive at a single input if we
+first find a common factorization of the replies on a large class
+$\mc\subseteq\bits^n$. Suppose that for each query $w$ we have a vector
+$\alpha(w)\in\Z_{\ge0}^{\W}$ of exponents satisfying
+\begin{equation}\label{eq:factor}
+          Y_w(x)=Y(x)^{\alpha(w)}\qquad(w\in\W,\ x\in\mc).
+\end{equation}
+The factorization may use the original reply itself, as when
+$\alpha(w)$ is the unit vector at $w$. A vector is \emph{active} at $x$
+if it is the sum of the $\alpha(w)$ over a possibly empty set of at most
+$T$ distinct words occurring in $x$.
+
+\begin{lemma}\label[lemma]{lem:mass}
+If at most $\Lambda$ vectors are active at each $x\in\mc$, any quantum
+procedure of budget $T$ with output $\widehat x$ satisfies
+\[
+              \sum_{x\in\mc}\Pr[\widehat x=x\mid x]\le\Lambda(2\cdot16^T)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Here success is already a squared norm, and orthogonality of the output
+spaces lets us sum it directly over inputs.
+We first bound the total squared norm of the coefficients by averaging
+on the torus, then use the active vectors to estimate each projection.
+Stacking the terminal amplitudes in a vector $\mathcal F(y)$ with separate
+coordinates for all measurement histories and basis states gives, after
+multilinearization, a polynomial of degree at most $T$ and norm one on the
+Boolean cube by \cref{app:procedures}. With $z=(z_w)_{w\in\W}$ indexed by
+words, we substitute $y_w=z^{\alpha(w)}$ and collect powers to obtain a vector polynomial
+$\sum_\beta\widehat{\mathcal F}(\beta)z^\beta$ with norm at most $2\cdot16^T$
+on the torus. This bound follows from \cref{lem:complex} with $K_0=H=1$
+applied to $v^\dagger\mathcal F$ for each unit vector $v$, since all the
+substituted coordinates have modulus one there.
+Averaging the squared norm over independent phases kills the cross terms,
+giving $\sum_\beta\|\widehat{\mathcal F}(\beta)\|^2\le(2\cdot16^T)^2$.
+
+At $z=Y(x)$ the substitution recovers $\mathcal F(Y(x))$ by
+\eqref{eq:factor}, and a surviving monomial has an active exponent because
+each original factor must be one. Writing $\mathsf{Dec}_x$ for the projection onto the coordinates
+decoded as $x$, we therefore obtain by Cauchy--Schwarz
+\[
+         \Pr[\widehat x=x\mid x]=\|\mathsf{Dec}_x\mathcal F(Y(x))\|^2
+                 \le\Lambda\sum_\beta\|\mathsf{Dec}_x\widehat{\mathcal F}(\beta)\|^2 .
+\]
+Although the active exponents vary with $x$, the coefficient vectors are
+common to $\mc$, so summing over $x$ proves the bound by orthogonality
+of the decoding projections.
+\end{proof}
+
+\subsection{Fixing the repeated substrings}\label{sec:dict}
+
+Since \cref{lem:mass} bounds worst-case success by $2^{-n+O(T)}\Lambda$
+on a class of size $2^{n-O(T)}$, we seek such a class with a common
+dictionary outside which every query has at most one match.
+The lower the cutoff, the more repeated words we have to record, while
+a high cutoff leaves too many short replies to count separately. We
+balance these two costs by rounding $n/T$ up to the nearest power of
+two $U$ and taking
+\[
+         \repL=\lceil\log(4nU^2)\rceil,\qquad
+         n\le TU\le2n,\qquad 4nU^2\le2^{\repL}\le8nU^2 .
+\]
+In this section we call queries of length below $\repL$ \emph{short}
+and put them all in the dictionary $\mdict(x)$, together with every
+query of length at least $\repL$ occurring at least twice in $x$.
+Thus $\mdict(x)$ is closed under substrings and equals $\W$ if
+$\repL>n$.
+Within a class with a common dictionary the replies to short queries
+may still vary, while every long query in the dictionary matches.
+
+\begin{lemma}\label[lemma]{lem:dict}
+Some class $\mc$ of at least $2^{n-1-23T}$ words has a common dictionary
+$\mdict$.
+\end{lemma}
+
+The proof in \cref{app:forest} counts pairs of equal substrings to bound
+the expected number of repeated long words by $T/(2U)$, then encodes
+these words as a forest of right extensions.
+
+\subsection{Factoring answers by endpoints}
+
+On the class in \cref{lem:dict} we want prepending a bit to change
+the exponent by an amount independent of how far the word extends to
+the right. For $v\notin\mdict$ its shortest prefix outside $\mdict$,
+denoted $\operatorname{head}(v)$, is unchanged by right extension and
+can occur at most once. Writing $\delta_w$ for the unit vector at $w$,
+we therefore set, for $iv\notin\mdict$ with first bit $i$,
+\begin{equation}\label{eq:overlap}
+ \alpha(iv)=
+    \begin{cases}
+        \delta_{iv},&v\in\mdict,\\
+        \delta_{i\operatorname{head}(v)}+\alpha(v),&v\notin\mdict.
+    \end{cases}
+\end{equation}
+In the second case the first factor can be the entire word, since
+only the recursive argument $v$ must be shorter. The benefit of keeping
+the redundant test for $v$ is easiest to see when $v\notin\mdict$ has
+length $\repL$ and $\repL+2\le n$. The equality
+$\operatorname{head}(v)=\operatorname{head}(vj)=v$ for either bit $j$
+makes the increment
+$\alpha(iv)-\alpha(v)=\delta_{iv}=\alpha(ivj)-\alpha(vj)$ independent
+of the appended bit.
+
+\Needspace{7\baselineskip}
+\begin{lemma}\label[lemma]{lem:overlap}
+For $w\notin\mdict$ the factorization \eqref{eq:factor} holds and for all
+words $w_{\mathrm L},w_{\mathrm R}$ with $\abs{w_{\mathrm L}ww_{\mathrm R}}\le n$,
+\begin{equation}\label{eq:ends}
+       \alpha(w)+\alpha(w_{\mathrm L}ww_{\mathrm R})
+                    =\alpha(ww_{\mathrm R})+\alpha(w_{\mathrm L}w).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove the factorization by induction on length and the identity by
+induction on the number of bits prepended. In the only nontrivial step
+for the factorization, $v\notin\mdict$, a match for $iv$ gives matches
+for $i\operatorname{head}(v)$ and $v$. Conversely, the two matches
+must agree on the position of $\operatorname{head}(v)$ by uniqueness,
+so $v$ is preceded by $i$.
+
+Every word containing $w$ lies outside $\mdict$ by closure under substrings,
+and \eqref{eq:ends} holds with equality of like terms for empty $w_{\mathrm L}$.
+Prepending a bit $i$ to $w_{\mathrm L}$ adds
+$\delta_{i\operatorname{head}(w_{\mathrm L}ww_{\mathrm R})}$ on the left and
+$\delta_{i\operatorname{head}(w_{\mathrm L}w)}$ on the right, which agree by
+invariance of the head under right extension.
+\end{proof}
+
+We complete the factorization by taking $\alpha(w)=\delta_w$ for
+$\abs w<\repL$ and $\alpha(w)=0$ for all other dictionary words,
+since the latter occur on every input in $\mc$.
+For each $w=x_i\cdots x_j\notin\mdict$, the identity \eqref{eq:ends}
+applied to the whole word isolates the two endpoints by writing
+\[
+            \alpha(w)=\bigl(\alpha(x_i\cdots x_n)-\alpha(x)\bigr)
+                               +\alpha(x_1\cdots x_j).
+\]
+Only the start enters the first summand and only the end enters the
+second, giving at most $N_{\rm end}=2(n+1)$ possible endpoint vectors.
+We use these signed vectors only to count sums at a fixed input, keeping
+the same nonnegative exponents in \eqref{eq:factor} throughout the class.
+
+Among short words in $x$, lengths below $\lceil\log n\rceil$ contribute
+at most $2n$ words and each remaining length below $\repL$ contributes at
+most $n$ starts, counting the empty word once when $n=1$.
+The number of lengths in the second range is
+$\repL-\lceil\log n\rceil=2+2\log U\le2U$, giving a total of at most
+$2n+2nU\le6nU=:N_{\rm short}$ distinct short words. A sum using $j$ of them is determined by their
+multiset of unit vectors and at most $2(T-j)$ endpoint vectors, so by
+padding with zeros we bound the number of active vectors by
+\begin{equation}\label{eq:howmany}
+  \sum_{j=0}^T\binom{N_{\rm short}+j}{j}\binom{N_{\rm end}+2(T-j)}{2(T-j)}
+                           \le2^{27T}U^{2T}.
+\end{equation}
+For the inequality, the binomial estimate \eqref{eq:countscale} in
+\cref{app:forest} bounds the two factors by $4^{7T}U^{2j}$ and
+$4^{6T}U^{2(T-j)}$, since $N_{\rm short}+j\le7TU^2$ and
+$N_{\rm end}+2(T-j)\le6TU$, and there are $T+1\le2^T$ terms.
+If the procedure succeeds with probability at least $\sigma$ on every
+word, \cref{lem:mass,lem:dict} and $U\le2n/T$ now give
+\[
+  2^n\sigma\le 2^{1+23T}\,2^{27T}U^{2T}(2\cdot16^T)^2
+      =2^{3+58T}U^{2T}\le(2^{32}n/T)^{2T},
+\]
+so taking the supremum proves the upper bound in \eqref{eq:recovery}.
+
+\subsection{Varying both endpoints in one query}\label{sec:twoends}
+
+The algorithm attaining the lower guarantee in \eqref{eq:recovery}
+superposes intervals around a central word so that their contributions
+add coherently at the true candidate. Each interval $I$ selects part of a candidate
+$x'$, but the oracle receives only the word $x'_I$. When $n<16T$ uniform
+guessing suffices, so take $n\ge16T$ and partition the positions as
+\[
+          I_T^-,\ldots,I_1^-,\quad I_0,\quad I_1^+,\ldots,I_T^+,
+          \qquad \abs{I_j^-}=\abs{I_j^+}=b=\lfloor n/(8T)\rfloor\ge n/(16T).
+\]
+The center $I_0$ has length $n-2Tb$, and we call $x$ exceptional if
+$x_{I_0}$ occurs at another start. Each other start forces $n-2Tb$
+bits, even with overlap, since the later copy repeats earlier bits in
+order, so at most $n2^{2Tb}$ words are exceptional.
+
+The algorithm never tests whether its input is exceptional, so we
+analyze it first on a nonexceptional word $x$ and treat exceptional
+words at the end. Starting with the uniform superposition
+$\psi_0(x')=2^{-n/2}$ on candidates $x'\in\bits^n$, we track the
+unnormalized amplitudes along one branch of the computation.
+At step $j$ we combine the answers for all $b^2$ intervals $I=[i_-,i_+]$ with $i_-\in I_j^-$ and $i_+\in I_j^+$
+to multiply the amplitude at $x$ by $b/2$.
+
+\paragraph{Combining intervals.}
+Orthogonal projections allow different intervals to contribute to the
+same candidate without increasing the total squared norm. With $E_I$
+the average over bits of $x'$ outside $I$ and $\mathsf X_i$ the flip
+of bit $i$, assign to $I$ the projection
+\[
+          \opP_I=E_I\,\frac{\iden-\mathsf X_{i_-}}2\,
+                           \frac{\iden-\mathsf X_{i_+}}2 .
+\]
+These are commuting projection factors, since $\mathsf X_i$ is a
+self-adjoint involution and averaging over bit $i$ amounts to
+$(\iden+\mathsf X_i)/2$. The range consists of functions depending
+only on $I$ and changing sign under either endpoint flip. Two distinct
+intervals have an endpoint of one outside the other, so flipping that
+bit negates one projected function and fixes the other, proving
+orthogonality. Hence the map
+\begin{equation}\label{eq:haar}
+           \mathcal A\colon(g_I)_I\longmapsto-\sum_I\opP_Ig_I
+\end{equation}
+is a contraction, with squared output norm
+$\sum_I\|\opP_Ig_I\|^2\le\sum_I\|g_I\|^2$. Orthogonality controls only
+the total squared norm over candidates, leaving room for all the
+amplitudes to add with the same sign at $x$.
+
+\paragraph{The query and measurement.}
+We attach a uniform superposition of the $b^2$ endpoint pairs and
+compute $x'_I$ reversibly, query with target $(\ket0-\ket1)/\sqrt2$
+and undo the computation of $x'_I$, obtaining
+\[
+             g_I(x')=b^{-1}(-1)^{Y_{x'_I}(x)}\psi_{j-1}(x').
+\]
+We want $\psi_j=\mathcal A((g_I)_I)$ to be the unnormalized state on one
+measurement outcome, so we embed the two spaces in a common workspace
+and extend $\mathcal A$ by zero on unused coordinates. Since the map is a
+contraction, diagonalization gives a second outcome operator
+$(\iden-\mathcal A^\dagger\mathcal A)^{1/2}$ completing the instrument
+of \cref{app:procedures}. On this second outcome we terminate with a
+fixed answer, while after $T$ continuing outcomes we measure the candidate.
+
+\paragraph{Amplitude of the true word.}
+For fixed hidden word $x$, suppose $\psi_{j-1}(x')$ depends on the
+candidate $x'$ only through its bits strictly between $I_j^-$ and $I_j^+$,
+as holds initially for the constant vector. Then $g_I(x')$ depends on
+$x'$ only through $x'_I$, and the four candidates obtained from $x$ by
+flipping neither, either or both endpoints have the same incoming amplitude. Only the unchanged candidate gives a hit, since the others
+retain the unique $x_{I_0}$ at the same offset and so could match only
+at the true start, where an endpoint disagrees. Applying the two
+endpoint differences to the resulting four signs gives
+\[
+    (\opP_Ig_I)(x)=\frac{-1-1-1+1}{4b}\psi_{j-1}(x)
+                       =-\frac{1}{2b}\psi_{j-1}(x).
+\]
+The sum in \eqref{eq:haar} gives $\psi_j(x)=(b/2)\psi_{j-1}(x)$, and
+$\psi_j(x')$ depends only on candidate bits from the first position of
+$I_j^-$ to the last of $I_j^+$, completing the induction. Because the amplitudes are unnormalized,
+the joint probability of $T$ continuing outcomes followed by the answer $x$ is
+\begin{equation}\label{eq:gain}
+                    \abs{\psi_T(x)}^2=2^{-n}(b/2)^{2T}.
+\end{equation}
+
+\paragraph{Exceptional words.}
+With probability $1/2$ we run the algorithm just described and otherwise
+guess uniformly among the exceptional words, a set determined by $n,T$
+and containing $0^n$. Each exceptional input has success at least
+$1/(n2^{2Tb})$ in the guessing branch, which is at least \eqref{eq:gain}
+since $(b/2)^{2T}\le2^{2Tb}$ and $n2^{4Tb}\le2^n$ by $8Tb\le n$ and
+$n\le2^{n/2}$ for $n\ge16$. On every input the mixture therefore succeeds
+with probability at least
+\[
+            2^{-n-1}(b/2)^{2T}\ge2^{-n}\left(\frac{n}{64T}\right)^{2T},
+\]
+proving \eqref{eq:recovery}. Taking logarithms, the correction to
+$-n+2T\log(n/T)$ lies between $-12T$ and $64T$, as claimed in
+\cref{thm:recovery} and the remark on constants. In \cref{sec:trade} we invert these estimates
+to prove \cref{thm:upper} and the matching recovery lower bounds, using
+one full-length query to pass from quantum reconstruction to prediction.
+
+\section{Encoding pairs of opposite parity}\label{sec:two}
+
+\paragraph{Pairs of words that short queries cannot distinguish.}
+We seek many pairs of opposite parity such that every short query gives
+the same reply within a pair, while any long match identifies the pair. Our pairs come from a
+layered permutation network, in which a \emph{setting} chooses a permutation
+at each switch and thereby routes every input address to an output. We
+restrict to a class of settings with a common input-output permutation, so
+that both endpoints of every route are public, while retaining at least
+$2^{an+(1-2a)n/8}$ settings. We write the routes in input order, delimited
+by markers, around a binary circle of length about $n/2$. The two words are obtained by reading $n$ bits cyclically from
+two adjacent points, the \emph{cuts} in \cref{fig:cuts}. The two full
+turns cancel in parity, and the remaining one or two bits give opposite
+parities at the two cuts.
+A query shorter than one turn has the same answer at both cuts, whereas
+a match at least one turn long reveals the whole circle and identifies
+the setting.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1pt}
+\small
+\begin{picture}(416,78)
+% Each segment starts at its left end. The arrowhead uses two short strokes.
+\newcommand{\wire}[1]{\rule[-.2pt]{#1pt}{.4pt}}
+\newcommand{\wirearrow}[1]{\wire{#1}%
+  \llap{\rotatebox{157}{\wire{3.6}}}\llap{\rotatebox{203}{\wire{3.6}}}}
+\put(0,65){\makebox(120,11){Two binary switches}}
+\put(0,47){\makebox(27,10){$00$}}
+\put(0,35){\makebox(27,10){$10$}}
+\put(0,18){\makebox(27,10){$01$}}
+\put(0,6){\makebox(27,10){$11$}}
+\put(92,47){\makebox(27,10){$00$}}
+\put(92,35){\makebox(27,10){$01$}}
+\put(92,18){\makebox(27,10){$10$}}
+\put(92,6){\makebox(27,10){$11$}}
+\put(29,52){\wire{12}}\put(41,52){\rotatebox{-18.435}{\wire{37.95}}}\put(77,40){\wirearrow{12}}
+\put(29,40){\wire{12}}\put(41,40){\rotatebox{18.435}{\wire{37.95}}}\put(77,52){\wirearrow{12}}
+\put(29,23){\wirearrow{60}}\put(29,11){\wirearrow{60}}
+\put(39,36){\framebox(40,20){}}
+\put(39,7){\framebox(40,20){}}
+\put(154,65){\makebox(260,11){Two cuts in the same period}}
+\put(138,48){\makebox(50,10){even}}
+\put(176,48){\makebox(50,10){odd}}
+\put(163,47){\rotatebox{-53.13}{\wirearrow{13.33}}}
+\put(201,47){\llap{\rotatebox{-126.87}{\wirearrow{13.33}}}}
+\put(160,17){\framebox(22,18){$0$}}
+\put(182,17){\framebox(22,18){$1$}}
+\put(204,17){\framebox(52,18){$1\cdots$}}
+\put(256,17){\framebox(66,18){first route}}
+\put(322,17){\framebox(24,18){$\cdots$}}
+\put(346,17){\framebox(66,18){last route}}
+\put(160,1){\makebox(96,12){initial gap}}
+\put(256,1){\makebox(156,12){address order}}
+\end{picture}
+
+\caption{The upper switch exchanges the leading bits and the lower switch
+preserves them, in both cases moving the leading bit to the end. The cuts
+are labeled by the parity after two turns and one extra bit. With two
+extra bits the labels exchange places.}
+\label{fig:cuts}
+\end{figure}
+
+\paragraph{Extracting coefficients.}
+Fix a cut and identify all long replies that match the same setting $s$
+with a single variable $u_s$, setting impossible replies to zero. In the
+multilinear form of $1-2P$, the coefficient of $u_s$ alone is the change
+in value when we turn on just this group, keeping the short replies fixed.
+At either cut this change is measured from the same baseline, with every
+long reply zero. Subtracting the two changes thus leaves the difference
+between the values of $1-2P$ at the even and odd inputs, which is at least
+$4\gamma$. Even for $\gamma=2^{-an}$ the sum of these differences over the
+settings is exponentially large, so it suffices to bound the sum by
+$2^{o(n)}$ when the degree is $o(n)$.
+
+\paragraph{Short replies as flows in the network.}
+By examining how markers can occur in a query, we express each short reply
+as a disjunction of a bounded number of tests, each specifying a few paths
+or intervals of consecutive routes.
+If a monomial has degree $d$ in the replies, expanding just its
+short factors in edge indicators yields terms that each use $O_a(d)$
+paths and intervals. Although the terms can have large degree in the edges, at a
+given setting each nonterminal wire has exactly one enabled outgoing edge.
+Flow balance then recovers all surviving edge multiplicities from the
+signed endpoints alone, without knowing how they are paired. For $d=o(n)$
+there are only $2^{o(n)}$ endpoint multisets, and this unordered count
+removes the logarithmic loss.
+
+\paragraph{Averaging over phases.}
+When we give the edges independent random unit phases, every short
+reply polynomial has modulus $O_a(1)$, so extending the bound from the
+Boolean cube to these complex arguments costs only $2^{O_a(d)}$. The difficulty is to bound a sum over exponentially many
+settings using just one application of this estimate.
+
+Once we fix a cut and a multiset of signed endpoints, at most one edge
+monomial with those endpoints survives at any given setting $s$. Give $u_s$ the value $\zeta$ times
+the inverse phase of that monomial, or zero if no monomial survives.
+Terms involving two or more settings now have degree at least two in
+$\zeta$, while terms involving none are constant. Extracting the
+coefficient of $\zeta$ therefore adds the desired linear terms with their
+individual phase corrections and costs at most the supremum on the unit
+circle. Averaging next over the edge phases removes every monomial except
+the one selected at each setting.
+
+Summing the resulting bounds over the $2^{o(n)}$ multisets contradicts
+the required exponential sum. The argument is linear in the approximant,
+so the loss is only a factor $\gamma$, whereas the second-moment estimate
+in \cref{sec:contribution} would lose $\gamma^2$ and fail already at
+$\gamma=2^{-n/4}$. The restriction $a<1/2$ is essential for these pairs,
+since a single query on this promise achieves advantage at least
+$2^{-n/2}$ (\cref{sec:rate}).
+
+The construction must therefore make a long match specify all the switch permutations and a short
+match admit a simple test even though its position is unknown.
+We first arrange that a window at a given offset on an unspecified route
+can be tested by one path, then insert markers so that queries crossing
+between routes have only a few possible alignments to check.
+
+\subsection{A permutation network}
+
+The wires on each route will be labeled by consecutive windows of
+a word, one window for each layer. For positive
+integers $h,m,r$ let $q=2^h$, take the $h$-bit strings as letters and
+give each layer $0,\ldots,rm$ one wire for each of the $M=q^m$ words of
+$m$ letters. At every stage a switch for each $(m-1)$-letter word $v$
+chooses a permutation $\pi$ of the $q$ letters and routes its wires by
+\begin{equation}\label{eq:switch}
+                         \eta v\longmapsto v\pi(\eta).
+\end{equation}
+The $S=rmq^{m-1}$ switches operate independently, giving $(q!)^S$ settings
+$s$, each of which routes exactly one input to each wire since every stage
+is a bijection. A directed edge $e$ includes its stage in its label and
+has an indicator $z_e(s)$ equal to one if $s$ enables $e$ and zero
+otherwise. Exactly one edge out of each nonterminal wire is enabled,
+and a path is enabled precisely when the product of its indicators is one.
+
+For input address $t$ write $W_t$ for $t$ followed by the $rm$ letters
+appended along its route, so the successive windows of $m$ letters are
+precisely the wire labels on that route. The list of all $W_t$ recovers
+the setting, because the route visiting $\eta v$ at any stage records
+$\pi(\eta)$ as the next letter. In an encoded record we count offsets from zero and write
+$W_t[i:i+\ell]$ for the $\ell$ letters beginning at offset $i$, so that
+$W_t[0:m]=t$.
+
+\begin{lemma}[Windows]\label[lemma]{lem:window}
+For a string $v$ of $\ell$ letters and $0\le i\le(r+1)m-\ell$, the test
+$\exists\,t\ \ W_t[i:i+\ell]=v$ is identically true if $\ell\le m$ and
+otherwise equals the product of the edge indicators on one prescribed path.
+\end{lemma}
+
+\begin{proof}
+When $\ell\le m$ the fragment fits in the window at $\min(i,rm)$, so any
+completion of that window gives a wire whose input witnesses the test.
+When $\ell>m$ the fragment specifies consecutive wires starting at layer
+$i$, and each transition is possible because adjacent windows overlap in
+$m-1$ letters. An occurrence requires all these edges, and if they are enabled
+the input reaching the first wire follows the prescribed path.
+\end{proof}
+
+When a fragment exposes the last $m$ letters of a route but hides
+the input address, we want to recover the address from that final wire.
+We therefore restrict to a largest class $\settings$ of settings inducing the same permutation $\rho$ from
+the initial to the final layer. The final wire now identifies the input
+by $\rho^{-1}$, and since there are at most $M!$ classes we retain
+\begin{equation}\label{eq:fiber}
+                          \abs\settings\ge(q!)^S/M!
+\end{equation}
+settings in which both endpoints of every route are public.
+
+\subsection{Records, markers and cuts}
+
+Both words in \cref{fig:cuts} read the same circle of routes starting
+one bit apart, and the circumference $L=\lfloor(n-1)/2\rfloor$ leaves
+$\kappa=n-2L$ bits to read after two turns. We mark the
+fields within each route by choosing $k\ge2$ with $2^{k-1}\ge r+2$ and
+using markers
+$0\,1^k\,0\,\text{tag}\,0$ of length $\Delta=2k+2$, with distinct
+$(k-1)$-bit tags for $\Box_0,\ldots,\Box_r$ and a reserved marker
+$\Box_*$.
+
+Each route word $W_t$ splits into $r+1$ fields of $m$ letters containing $B=hm$ raw bits
+apiece, with the first and last fields recording $t$ and $\rho(t)$.
+We prevent the data from imitating a marker by inserting a zero after
+each complete group of $k-1$ raw bits within a field, even when the group ends
+at the boundary. Prefixing field $j$ by $\Box_j$ and concatenating the
+encoded fields gives the record for $t$, with field length $F$, record
+length $\recwidth$ and remaining gap $G$ given by
+\begin{equation}\label{eq:dimensions}
+     F=F(m)=\Delta+B+\lfloor B/(k-1)\rfloor,\quad
+     \recwidth=(r+1)F,\quad G=L-M\recwidth .
+\end{equation}
+Assuming $G\ge\Delta$, as ensured in \cref{sec:rate}, we begin the period
+$\rot_s$ with $\Box_*$ followed by zeros to fill the gap, then write the
+$M$ records in a fixed order of the addresses. The inserted zeros and the
+tag length rule out a run of $k$ ones other than the $1^k$ of a marker,
+since every marker begins and ends with zero. Thus
+each run of at least $k$ ones consists of exactly the $k$ ones of a
+marker. Its start locates the marker one bit earlier, and the tag
+distinguishes the type, so the reserved marker occurs exactly once.
+
+The two rotations $\rot_{s,\cut}$ of $\rot_s$ start at the offsets in
+\cref{tab:cuts}, chosen so that the hidden words
+\begin{equation}\label{eq:cuts}
+          x_{s,\cut}=\rot_{s,\cut}\,\rot_{s,\cut}\,\rot_{s,\cut}[0:\kappa]
+                \qquad (\cut\in\bits)
+\end{equation}
+have $\parity(x_{s,\cut})=\cut$. The two full turns cancel in parity,
+leaving the last $\kappa$ bits determined by the initial $011$ of
+$\Box_*$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+&\multicolumn{2}{c}{Even cut $\cut=0$}&\multicolumn{2}{c}{Odd cut $\cut=1$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$\kappa$&Offset&Last $\kappa$ bits&Offset&Last $\kappa$ bits\\
+\midrule
+$1$ & $0$ & $0$ & $1$ & $1$\\
+$2$ & $1$ & $11$ & $0$ & $01$\\
+\bottomrule
+\end{tabular}
+\caption{Starting offsets in the reserved marker and the bits read
+after two full turns.}
+\label{tab:cuts}
+\end{table}
+
+\subsection{Occurrence without a specified position}
+
+We distinguish \emph{long} queries, which contain at least one full
+period whenever they match, from \emph{short} queries of length below $L$.
+Joining the ends of the first $L$ bits of a long match reveals the unique
+reserved marker, so we can read the records in order and recover the
+setting $s$ without knowing the cut. Every circular fragment
+of length at most $L$ occurs at both cuts, since it can start in the first
+copy and finish in the second. Conversely, every match of this length
+is a circular fragment, so the two words agree on all short replies and
+even on replies at length $L$. A short match can still identify the
+setting, since the first $L-1$ bits of $\rot_s$ begin with the reserved
+marker and omit just one public bit of the final field.
+
+The obstacle to testing a short query by \cref{lem:window} is that we
+know neither its starting offset nor how many records it meets.
+A \emph{piece} will mean a prescribed path or an interval of prescribed
+complete paths in the address list, where a complete path runs from the
+initial to the terminal layer. We write the list twice to allow wraparound
+and represent a piece by the product of its edge variables with multiplicity.
+
+\begin{lemma}[Short queries]\label[lemma]{lem:short}
+For each short query $w$ there is a list of at most $J_q=3q^2$
+monomials, each a product of at most three pieces. For every
+$s\in\settings$ and either cut, $w$ occurs if and only if some monomial
+in the list equals one at $z(s)$.
+\end{lemma}
+
+The only bits we call \emph{variable} are the raw bits in fields
+$1,\ldots,r-1$, since both ends of each route are public on $\settings$.
+As \cref{tab:short-starts} indicates, away from the gap an ordinary
+marker fixes the starting offset within a record. A query crossing a
+record boundary to variable data exposes a whole address or terminal
+field, identifying the record either directly or by $\rho^{-1}$.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Complete markers in $w$ & Placement & Test or location\\
+\midrule
+None & public bits only & public template\\
+None & variable bit seen & one intermediate field\\
+Reserved present & anywhere & unique start from $\Box_*$\\
+Ordinary only & wholly inside one record & one offset in all records\\
+Ordinary only & multiple records, no gap & public bits or one start\\
+Ordinary only & starts in the gap & first marker at $G$\\
+Ordinary only & ends in the gap & last marker at $L-F$\\
+\bottomrule
+\end{tabular*}
+\caption{Possible placements of a nonempty short query. An occurrence
+starting and ending in the gap may belong to both of the last two rows.}
+\label{tab:short-starts}
+\end{table}
+
+The case $h=1$, $m=r=2$, $k=3$ illustrates how a single edge can test
+a fragment in all records at once. For an input $t=t_1t_2$, denote the two bits appended in
+the first two stages by $d_1d_2$, so
+$W_t=t_1t_2d_1d_2\rho(t)_1\rho(t)_2$. If $0\,0\,\Box_1\,11$
+starts at $t_2$, deleting the inserted zero and marker leaves
+$t_2d_1d_2=011$, whose two windows specify the edge $01\to11$ from
+layer one to layer two. Conversely, if this edge is enabled, the input
+reaching $01$ has $t_2=0$ and its record contains the fragment at the
+required offset. The proof in \cref{app:placements} treats every placement
+and shows why at most three families of starts and $q^2$ completions per
+family suffice.
+
+\section{A degree bound from path endpoints}\label{sec:contribution}
+
+The bound on the full cube controls all long replies at once if the
+short replies are held fixed, but the short replies vary with the setting.
+We express them in edge variables and group the resulting monomials by
+their endpoints, so that a single average within each group extracts the
+sum we need over all settings.
+
+We use the signed form $\sigP$ in \eqref{eq:margin} of a polynomial $P$
+of degree $d$ satisfying \eqref{eq:promise} for parity with word queries.
+
+\subsection{Identifying long answers}
+
+At each cut $\cut$ we keep the short variables $y$ and group the long
+variables by the unique setting at which the corresponding query matches.
+In $\sigP$ we set impossible replies to zero and replace all replies in
+the group for $s$ by a single variable $u_s$, then multilinearize in $u$
+to obtain $\Phi_{\cut}(y,u)$. Without this last step a product of two replies
+true only at $s$ would become $u_s^2$, whose coefficient of $u_s$ vanishes
+even though switching $u_s$ on changes the product by one.
+
+Each $\Phi_{\cut}$ has degree at most $d$ and modulus at most two at all
+Boolean points, since a Boolean assignment to $y,u$ induces one on the
+original coordinates. The two polynomials also satisfy $\Phi_0(y,0)=\Phi_1(y,0)$,
+since at $u=0$ all long answers vanish for both cuts. For a short query $w$ write $J=J_q$ and let
+$Z_{w,j}$ be its at most $J$ monomials in \cref{lem:short}, so the
+disjunction at the edge assignment $z(s)$ is represented by
+\begin{equation}\label{eq:substitution}
+           \zs_w(z)=1-\prod_j(1-Z_{w,j}(z)),\qquad \zs=(\zs_w)_w .
+\end{equation}
+Taking $u=\delta_s$, the unit vector at $s$, restores the long answers,
+so to measure the influence of the long replies for $s$ we use
+\[
+        \Gamma_{s,\cut}(z)=\Phi_{\cut}(\zs(z),\delta_s)-\Phi_{\cut}(\zs(z),0),
+\]
+which by multilinearity is the coefficient of the monomial $u_s$ in
+$\Phi_{\cut}(\zs(z),u)$. Subtracting the two cuts cancels the terms at
+zero, so the margin in
+\eqref{eq:margin} gives
+\begin{equation}\label{eq:target}
+    4\gamma\abs\settings\le
+       \sum_{s\in\settings}\bigl(\Gamma_{s,0}(z(s))-\Gamma_{s,1}(z(s))\bigr).
+\end{equation}
+Our task is to bound this sum without paying a factor $\abs\settings$
+for the different points at which the coefficients are evaluated.
+
+\subsection{Bounding the linear terms together}
+
+On the unit edge polydisc each monomial in \eqref{eq:substitution} has
+modulus at most one, so $\abs{\zs_w(z)}\le1+2^J$. Applying
+\cref{lem:complex} to $\Phi_{\cut}$ in the short-answer and setting variables
+at the point $(\zs(z),\zeta u)$ gives, for $\abs\zeta=1$ and
+$\abs{u_s},\abs{z_e}\le1$,
+\[
+   \abs{\Phi_{\cut}(\zs(z),\zeta u)}\le4[8(2+2^J)]^d\le C_J^d,
+                         \qquad C_J=32(2+2^J),
+\]
+where the last inequality uses $d\ge1$. The coefficient of $\zeta$ in
+$\Phi_{\cut}(\zs(z),\zeta u)$ is $\sum_{s\in\settings}u_s\Gamma_{s,\cut}(z)$,
+since a monomial of degree $j$ in $u$ acquires the factor $\zeta^j$.
+Multiplying by $\zeta^{-1}$ and averaging over its phases thus bounds
+all the linear terms at once, with no dependence on the number of settings,
+\begin{equation}\label{eq:joint}
+       \left|\sum_{s\in\settings}u_s \Gamma_{s,\cut}(z)\right|\le C_J^d
+              \qquad (\abs{u_s},\abs{z_e}\le1).
+\end{equation}
+In particular, the edge variables in this inequality can be chosen
+independently, even when they belong to the same switch.
+
+\subsection{Counting exponents by endpoints}\label{sec:profiles}
+
+In the expansion of $\Gamma_{s,\cut}$ each exponent of $z_e$ counts how
+often an edge is used, so here we retain all powers when collecting
+terms.
+A term in the expansion uses at most $d$ short replies and takes at most
+$J$ monomials from each. Since each monomial uses at most three pieces by
+\cref{lem:short}, at most $3Jd$ pieces suffice to describe any exponent
+with nonzero coefficient.
+
+We can forget the interiors of these pieces if we first record the net
+flow out of each nonterminal wire. Let $V$ be the set of such wires,
+including the layer in each label, and $\List=(t_0,\ldots,t_{2M-1})$ the
+input list used for intervals, so $\abs V=qS$ and $\abs\List=2M$.
+For $z^\alpha=\prod_e z_e^{\alpha_e}$, with $0^0=1$, define the
+\emph{balance} $\partial\alpha\in\Z^V$ by subtracting incoming from
+outgoing multiplicity at each wire. If $\delta_v$ is the unit vector at
+wire $v$ and all terminal wires share the symbol $\bot$ with
+$\delta_\bot=0$, a path from $v$ to $v'$ contributes
+$\delta_v-\delta_{v'}$ by cancellation at the interior wires. An interval $[i,j)$ of complete paths also has a two-endpoint
+description, since it contributes $\mathbf p_j-\mathbf p_i$ for the
+prefix sums $\mathbf p_j=\sum_{l<j}\delta_{t_l}$ over layer-zero wires
+$t_l$, defined for $0\le j\le\abs\List$.
+
+For each exponent choose one description and record these signed endpoints
+as an unordered multiset, its \emph{profile}, distinguishing wire labels
+from prefix indices. Even when intervals repeat or overlap, their profile
+determines their balance without specifying the pairing, as illustrated by
+$[0,2),[1,3)$ and $[0,3),[1,2)$, which both give
+$\mathbf p_2+\mathbf p_3-\mathbf p_0-\mathbf p_1$.
+Counting both signs at each of the $\abs V+1$ wire labels and each of
+the $\abs\List+1$ prefix indices gives $\types=2(\abs V+\abs\List+2)$ types, and a
+profile has at most $\nu=6Jd$ entries since each of the $3Jd$ pieces
+contributes two signed endpoints (\cref{tab:notation}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Notation & Meaning\\
+\midrule
+$h,\ q=2^h,\ m,\ r$ & bits per letter, alphabet size, letters per wire, blocks of $m$ stages\\
+$M=q^m,\ S=rmq^{m-1}$ & numbers of addresses and switches\\
+$\settings,\ \rho,\ W_t$ & class of settings, common permutation, route word from $t$\\
+$B=hm,\ \Delta=2k+2,\ F$ & raw bits per field, marker length, encoded field length\\
+$\recwidth=(r+1)F,\ G$ & record length and gap length\\
+$\rot_s,\ L,\ \cut,\ \kappa$ & period, its length, cut and number of bits after two turns\\
+$J=3q^2,\ C_J=32(2+2^J)$ & alternatives per short query and base in \eqref{eq:joint}\\
+$\abs V=qS,\ \abs\List=2M$ & nonterminal wires and number of entries in $\List$\\
+$\types=2(\abs V+\abs\List+2),\ \nu=6Jd$ & signed endpoint types and maximum profile size at degree $d$\\
+$\tau=1-2a$ & slack in the exponent for the choice of parameters\\
+\bottomrule
+\end{tabular}
+\caption{Notation for \cref{sec:two,sec:contribution,sec:rate}. All lengths
+after encoding are measured in bits.}
+\label{tab:notation}
+\end{table}
+
+Padding to size $\nu$ with a dummy type, we can encode each profile by
+$\nu$ marks and $\types$ separators, so the number of profiles is bounded by
+\begin{equation}\label{eq:profiles}
+               \prf_d=\binom{\types+\nu}{\nu}
+                     \le\bigl[\mathrm e(1+\types/\nu)\bigr]^\nu .
+\end{equation}
+When $\types=O(n)$ and $d=o(n)$ at fixed $a$, we have $\nu=O_a(d)$ and
+hence $\log\prf_d=o(n)$, whereas recording the endpoints in order
+could cost $\nu\log\types$ bits and lose the linear bound.
+
+\Needspace{9\baselineskip}
+\begin{lemma}[Flow uniqueness]\label[lemma]{lem:flow}
+For a fixed setting $s$, at most one exponent with a given profile is
+enabled, meaning that $z(s)^\alpha=1$.
+\end{lemma}
+
+\begin{proof}
+We recover the multiplicities layer by layer, starting with the first
+layer where the balance itself gives the outgoing multiplicity at every wire.
+Once the earlier layers are known, adding each wire's balance to its
+incoming multiplicity determines its outgoing multiplicity, all of which
+must travel on the unique enabled edge.
+\end{proof}
+
+\subsection{Isolating coefficients by profile}
+
+Fix a cut $\cut$ and write
+$\Gamma_{s,\cut}(z)=\sum_\alpha \widehat\Gamma_s(\alpha)z^\alpha$.
+For a given profile we want the contribution from the settings $s$
+at which an exponent of this profile in $\Gamma_{s,\cut}$ is enabled.
+Let $\settings_{\rm en}$ denote these settings, each of which selects
+a unique exponent $\alpha_s$ by \cref{lem:flow}, independently of the
+phases $z$. On the edge
+torus we take $u_s=z^{-\alpha_s}$ on $\settings_{\rm en}$ and zero elsewhere,
+a choice that may depend on $z$ because \eqref{eq:joint} holds for every
+choice of weights at each point. Taking the phase order larger than
+every absolute coordinate difference of exponents, we obtain
+\[
+ \E_z\sum_{s\in\settings_{\rm en}}z^{-\alpha_s}\Gamma_{s,\cut}(z)
+ =\sum_{s\in\settings_{\rm en}}\sum_\beta\widehat\Gamma_s(\beta)\,\E_z z^{\beta-\alpha_s}
+ =\sum_{s\in\settings_{\rm en}}\widehat\Gamma_s(\alpha_s),
+\]
+whose modulus is at most $C_J^d$ by the joint bound \eqref{eq:joint}.
+For an example of this simultaneous extraction, consider two edges
+$e,e'$ leaving the
+same wire at the last stage, with both destinations recorded as $\bot$
+and hence with the same profile.
+For two settings enabling different edges, the weights $z_e^{-1}$ and
+$z_{e'}^{-1}$ select the coefficient of $z_e$ in the first polynomial and
+of $z_{e'}$ in the second, while both cross terms average to zero.
+
+Summing over profiles selects each enabled term exactly once, and the
+others vanish at the corresponding $z(s)$, giving
+\[
+                \left|\sum_{s\in\settings}\Gamma_{s,\cut}(z(s))\right|
+                         \le\prf_d C_J^d .
+\]
+Applying this estimate to both cuts in the margin sum \eqref{eq:target}
+and using the class size \eqref{eq:fiber} yields the main inequality
+\begin{equation}\label{eq:mainineq}
+                 2\gamma(q!)^S\le M!\,\prf_d C_J^d .
+\end{equation}
+
+\paragraph{Why linear extraction.}
+Averaging the squared modulus in \eqref{eq:joint} over independent phases
+for $z$ and $u$ would give
+$\sum_{s,\alpha}\abs{\widehat\Gamma_s(\alpha)}^2\le C_J^{2d}$ by orthogonality.
+Cauchy--Schwarz over at most $\abs\settings\prf_d$ enabled terms per cut
+would then bound the sum in \eqref{eq:target} by
+$2\sqrt{\abs\settings\prf_d}\,C_J^d$, giving only
+$4\gamma^2\abs\settings\le\prf_d C_J^{2d}$. Since different settings yield
+different periods, $\abs\settings\le2^L$ and $L<n/2$, so this left side
+would cease to grow exponentially already at $\gamma=2^{-n/4}$.
+
+\section{Choosing the network parameters}\label{sec:rate}
+
+After division by $M!$ in \eqref{eq:mainineq}, we need
+$2\gamma(q!)^S/M!$ to remain exponentially large at $\gamma=2^{-an}$.
+For $a$ close to $1/2$ this requires the period to store almost $n/2$
+bits of switch information after we fix the routing permutation.
+With $\tau=1-2a$, $h=\lceil8/\tau\rceil$,
+$q=2^h$ and $J=3q^2$, we control the number of endpoint types, the cost
+of fixing the permutation and the length of the encoding by requiring
+\begin{equation}\label{eq:rates}
+    \types\le3n,\qquad M\log M\le\tau n/16,\qquad n\le2qhS(1+\tau/16).
+\end{equation}
+For every $n\ge n_0(a)$, with $n_0(a)$ as in \eqref{eq:threshold},
+\cref{app:parameters}
+fits the markers and gap subject to \eqref{eq:rates} and shows that
+$(q!)^S/M!\ge2^{(a+\tau/8)n}$, whereas $d\le c_a n$ gives
+$\prf_d C_J^d<2^{\tau n/8}$. This contradicts \eqref{eq:mainineq} for
+$\gamma\ge2^{-an}$ and, with the comparisons \eqref{eq:costs}, proves
+\cref{thm:main}, using $a<1/2$ only for the positive slack $\tau$ in the
+choice of parameters.
+
+\paragraph{The limitation at exponent one half.}
+The paired words themselves explain the restriction on $a$, since on
+these words one query can already achieve advantage $2^{-n/2}$.
+Choose $(s,i)$ uniformly in $\settings\times\bits$, query the entire word
+$x_{s,i}$ and report $i$ on a hit and $1-i$ on a miss. The probability
+of reporting one on an arbitrary answer array is the bounded linear
+polynomial
+\[
+             \frac12+\frac{1}{2\abs\settings}
+                         \sum_{s\in\settings}(y_{x_{s,1}}-y_{x_{s,0}}).
+\]
+On each paired input only its own coordinate in the sum is one, so the
+advantage is $1/(2\abs\settings)\ge2^{-n/2}$ because the reserved marker
+fixes $\Delta$ bits of the period and $\abs\settings\le2^{L-\Delta}$.
+A linear lower bound at the endpoint would therefore have to use more
+of the promise.
+
+\section{Open problems}
+
+For queries that report occurrence anywhere in the word, three questions
+remain about the transition from exponentially small advantage to certainty.
+\begin{enumerate}
+\item Is the bounded approximate degree of parity linear at advantage
+$2^{-n/2}$ on the full promise, and more generally for which fixed
+$a\in[1/2,1)$ does this hold at advantage $2^{-an}$?
+\item At advantage $2^{-n+\sqrt n}$, is the $O(\sqrt n/\log n)$ quantum
+upper bound of \cref{thm:upper} tight for parity, and is its bounded
+approximate degree of the same order?
+\item Does the exact quantum reconstruction cost divided by $n$ converge,
+and can one improve the coefficient $3/4$ of Cleve et al.~\cite{CIL}?
+\end{enumerate}
+
+\clearpage
+\appendix
+
+\section{A finite bound from binary switches}\label[appendix]{app:binary}
+
+For $a=1/1440$ the binary construction allows the general constant
+in \cref{thm:main} to be replaced by $10^{-8}$ starting at $n=1680$.
+We use one word per setting and arrange that its parity is the
+parity of the switches up to a fixed bit. Since we can no longer subtract the common replies at two
+cuts, we have to control every alignment of every query, including the
+long ones.
+
+\subsection{A binary-switch encoding}
+
+We need an encoding in which each edge tests a single switch bit and
+the two ends of a route together determine its contribution to parity.
+Take $q=2$ and $r=1$ in \eqref{eq:switch}, so the switch labeled
+$v\in\bits^{m-1}$ at stage $j\in\{1,\ldots,m\}$ routes its two inputs by
+\[
+                 \eta v\longmapsto v(\eta\oplus s_{j,v}).
+\]
+An edge from $\eta v$ to $v\xi$ therefore tests $s_{j,v}=\eta\oplus\xi$,
+and we allow all settings of the $S=m2^{m-1}$ independent bits, so the
+permutation $\rho_s$ of the $M=2^m$ addresses can vary.
+
+Write $\eta_*=\rho_s(t)$ for the output on input $t$, so the route
+word $W_t=t\eta_*$ consists of the two endpoints alone. A fragment
+crossing their join specifies a suffix $u'$ of the input and a prefix
+$v'$ of the output, and we write $\Rtest(u',v')$ for the test that
+some route has both. By \cref{lem:window} applied to $u'v'$ at offset
+$m-\abs{u'}$, the test is identically one if $\abs{u'}+\abs{v'}\le m$
+and otherwise requires one path from layer $m-\abs{u'}$ to layer
+$\abs{v'}$. Thus $\Rtest(t,v')$ tests an output prefix on the specified
+input $t$ and requires a complete path when $\abs{v'}=m$.
+
+The contribution of a route will be the dot product of its endpoints
+in $\FF$, since these dot products recover switch parity by the identity
+\begin{equation}\label{eq:dot}
+       \bigoplus_t t\cdot\rho_s(t)=(S\bmod2)\oplus\bigoplus_{j,v}s_{j,v}.
+\end{equation}
+At stage $j$ the leading bit dropped from the route is $t_j$ and the
+appended bit is $\rho_s(t)_j$, indexing these bits from one.
+Every switch receives one route with each leading bit, so its combined
+contribution at coordinate $j$ is
+$0\cdot s_{j,v}\oplus1\cdot(1\oplus s_{j,v})=1\oplus s_{j,v}$,
+giving \eqref{eq:dot} upon summation over all switches.
+
+A query entering a record from either end should encounter the input
+address before any output bits, so we flank a flag $f_*$ with two
+copies of the endpoints in opposite orders. The eleven letters of our
+alphabet are one separator $\#$ and two letters for each tag
+$\Tag A,\Tag B,\Tag F,\Tag C,\Tag D$, one for each possible bit.
+Applying the tags bit by bit and writing $\mathrm{rev}$ for reversal
+gives the record
+\[
+      \Tag A(t)\ \Tag B(\eta_*)\ \Tag F(f_*)\
+                   \Tag C(\eta_*^{\mathrm{rev}})\ \Tag D(t^{\mathrm{rev}})\ \# .
+\]
+We make three passes through the addresses in the same fixed order,
+with flags zero on the first, one on the second and $t\cdot\eta_*$
+on the third. The first two passes supply both flag values for every
+pair $(t,\eta_*)$ when a query stays within a record, while the third
+supplies the dot product for the parity calculation. The five-bit code
+in \cref{tab:binary-code} is injective, and precisely the letter
+$\Tag F(1)$ has odd weight.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}*{11}{c}@{}}
+\toprule
+$\Tag A(0)$&$\Tag A(1)$&$\Tag B(0)$&$\Tag B(1)$&$\Tag F(0)$&$\Tag F(1)$&
+$\Tag C(0)$&$\Tag C(1)$&$\Tag D(0)$&$\Tag D(1)$&$\#$\\
+\midrule
+11000&10100&10010&10001&00101&10000&01100&01010&01001&00110&00000\\
+\bottomrule
+\end{tabular}
+\caption{The code for the three passes. The separator also supplies all
+padding bits, including any final incomplete codeword.}
+\label{tab:binary-code}
+\end{table}
+
+Three passes of $4m+2$ letters per record at five bits per letter cost
+$15(4m+2)2^m$ bits, so for $n\ge1680$ we choose the largest $m$ for
+which this cost is at most $n$. Since the cost increases without bound
+and equals $1680$ at $m=3$, we have $m\ge3$ and maximality gives
+\begin{equation}\label{eq:sizebin}
+          \frac nS<\frac{15(4m+6)2^{m+1}}{m2^{m-1}}
+                            =240+\frac{360}m\le360 .
+\end{equation}
+Writing $n=5N_{\rm code}+\ell_{\rm pad}$ with $0\le\ell_{\rm pad}<5$, we pad with separators
+to exactly $N_{\rm code}$ letters and append $\ell_{\rm pad}$ zero bits after encoding.
+The first two passes contribute $2^m$ modulo two and the padding contributes
+zero, so by \eqref{eq:dot} the parity of the encoded binary word $x_s$
+equals switch parity up to the fixed bit $S\bmod2$,
+\begin{equation}\label{eq:parity}
+                  \parity(x_s)=(S\bmod2)\oplus\bigoplus_{j,v}s_{j,v}.
+\end{equation}
+In particular, the two parities agree exactly for the chosen $m$ since
+$S=m2^{m-1}$ is even for $m\ge2$.
+
+\subsection{All alignments of an unanchored query}
+
+A query can have many starting positions, but the degree estimate
+depends only on how many conjunctions suffice to test their union.
+
+\begin{lemma}[Unanchored queries]\label[lemma]{lem:all}
+For every $w\in\W$, the function $s\mapsto Y_w(x_s)$ is a disjunction of at most
+\[
+                            \Jbin=5\cdot11^2\cdot3=1815
+\]
+conjunctions of switch literals. Each conjunction is the product of at most
+two individual paths and one interval of complete paths in the list of
+$3M$ records, with all paths fixed before the switches are set.
+\end{lemma}
+
+\begin{proof}
+We first test a query of tagged letters, distinguishing whether it
+contains a separator, and then count the tagged queries compatible with
+the five possible binary offsets. For the first step we allow any
+number of separators after the $3M$ records, so that the same argument
+will cover the final incomplete codeword. As in \cref{lem:short}, the
+empty query uses one empty conjunction, and an impossible query needs
+no conjunctions.
+
+\emph{Tagged queries without a separator.}
+A nonempty match must lie within a single record before its separator,
+so the successive runs of tags must form a consecutive segment of
+$\Tag A,\Tag B,\Tag F,\Tag C,\Tag D$ with field lengths $m,m,1,m,m$.
+A single run must fit its field, and with two or more runs the first
+must be a suffix, the last a prefix and all intervening fields complete.
+These conditions suffice for the tags to fit, since for a span with
+several runs we can align the first change of tag with its unique
+field boundary. A prescribed flag adds no further restriction
+because for every route the first two passes supply records with each
+flag value.
+
+Here is how to read the bit constraints for the fifteen possible spans
+in \cref{tab:tag-spans}. In a span with several tags, the visible suffix
+of $\Tag A$ and the reversal of the visible prefix of $\Tag D$, when
+present, prescribe suffixes $u_{\Tag A}$ and $u_{\Tag D}$ of $t$.
+When both are present the shorter must be a suffix of the longer,
+with equality required for equal lengths. We write $u'$ for the longer
+of the two. Likewise a prefix of
+$\Tag B$ and a reversed suffix of $\Tag C$ prescribe prefixes
+$v_{\Tag B},v_{\Tag C}$ of $\eta_*$. A suffix of $\Tag B$ and a
+reversed prefix of $\Tag C$ prescribe suffixes of $\eta_*$, so when
+$\Tag B$ and $\Tag C$ are the first and last tags we check that these
+two suffixes agree on their common positions. Whenever we see a full copy
+of the output, we reject a match if any visible bit of the other copy disagrees after reversal.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Tag span & Information or check & Remaining test\\
+\midrule
+$\Tag A$ & fragment of an address & $1$\\
+$\Tag B$ & fragment of an output & $1$\\
+$\Tag F$ & either flag & $1$\\
+$\Tag C$ & fragment of a reversed output & $1$\\
+$\Tag D$ & fragment of a reversed address & $1$\\
+$\Tag A$ to $\Tag B$ & read $u_{\Tag A},v_{\Tag B}$ & $\Rtest(u_{\Tag A},v_{\Tag B})$\\
+$\Tag B$ to $\Tag F$ & suffix of $\eta_*$ & $1$\\
+$\Tag F$ to $\Tag C$ & reverse the prefix of $\Tag C$ & $1$\\
+$\Tag C$ to $\Tag D$ & reverse both fragments & $\Rtest(u_{\Tag D},v_{\Tag C})$\\
+$\Tag A$ to $\Tag F$ & read $\eta_*$ from $\Tag B$ & $\Rtest(u_{\Tag A},\eta_*)$\\
+$\Tag B$ to $\Tag C$ & merge the two suffixes of $\eta_*$ & $1$\\
+$\Tag F$ to $\Tag D$ & read $\eta_*$ from $\Tag C$ & $\Rtest(u_{\Tag D},\eta_*)$\\
+$\Tag A$ to $\Tag C$ & read $\eta_*$ from $\Tag B$, check $\Tag C$ & $\Rtest(u_{\Tag A},\eta_*)$\\
+$\Tag B$ to $\Tag D$ & read $\eta_*$ from $\Tag C$, check $\Tag B$ & $\Rtest(u_{\Tag D},\eta_*)$\\
+$\Tag A$ to $\Tag D$ & check both outputs, merge $u_{\Tag A},u_{\Tag D}$ & $\Rtest(u',\eta_*)$\\
+\bottomrule
+\end{tabular*}
+\caption{All tag spans within a record. A factor of one presumes that
+the order, length and consistency checks have passed.}
+\label{tab:tag-spans}
+\end{table}
+
+For a span prescribing only address bits or only output bits, we can
+fill out the prescribed side arbitrarily subject to those checks.
+Every address occurs, and every output has a preimage because $\rho_s$
+is a permutation, so one such record always exists. This also settles
+a single run at an unspecified offset, since any one offset at which
+it fits suffices. If both address and output bits occur, the span crosses
+the boundary between $\Tag A$ and $\Tag B$ or between $\Tag C$ and
+$\Tag D$. It therefore prescribes an input suffix and an output prefix,
+with a complete output whenever the span also includes the flag.
+After the checks, a route with that suffix and prefix realizes the
+entire query in a pass with the required flag, and every match gives
+such a route. Thus a single test $\Rtest$ suffices even if many records
+could witness the match.
+
+\emph{Tagged queries with a separator.}
+Here a visible flag may constrain the route, so we regard all letters
+tagged $\Tag B,\Tag F,\Tag C$ as variable, even on a pass with a fixed
+flag. If the query has no such letter, its occurrence is constant and
+can be decided by replacing all variable positions in the text with
+a symbol outside the alphabet and searching the resulting fixed text.
+
+Otherwise locate the first variable letter at offset $p$ from zero
+in the query, and if any separator precedes it, take the nearest one
+at offset $y$. The intervening string
+has no separator, so in any match this separator must be followed by the
+very record containing the chosen letter. Since all variable letters
+follow the $\Tag A$ field, the query shows all $m$ address letters
+immediately after $y$. If no separator precedes $p$, take $y$ instead
+to be the offset of the nearest following separator. This must be the
+separator ending the chosen record, so the $m$ letters immediately before
+$y$ show the entire reversed address in $\Tag D$.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Case & Address in the query & Candidate start in the text\\
+\midrule
+No variable letter & unnecessary & public search\\
+Some separator left of $p$ & $\Tag A$ on $[y+1,y+1+m)$ & $b_t-y-1$\\
+All separators right of $p$ & $\Tag D$ on $[y-m,y)$, reversed & $b_t+4m+1-y$\\
+\bottomrule
+\end{tabular*}
+\caption{Locating a tagged query with one or more separators. Here $b_t$
+ranges over the three record starts for the decoded address.}
+\label{tab:sep-starts}
+\end{table}
+
+An absent or malformed address field rules out a match, and otherwise
+\cref{tab:sep-starts} gives at most three starts, since that address
+appears exactly once per pass and never in the padding. The formulas
+align $y$ respectively with the separator before the record and with
+the separator at its last position. We reject starts outside the text,
+including those where the query overruns the padding, and check all
+visible tags, separators and address bits. This also handles consecutive
+separators and crossings between passes, since the text positions of all
+separators and both copies of each address are fixed.
+
+\emph{The test at a candidate start.}
+Every record met by the query is seen in full or in a nonempty prefix
+or suffix, since a fragment omitting both ends would be the entire query
+and would have no separator. Each such intersection prescribes precisely
+a prefix of the output of its known address $t$, subject to consistency
+and flag checks. In fact, the $\Tag B$ and $\Tag C$ fields occupy the
+intervals $[m,2m)$ and $[2m+1,3m+1)$ within the record. A prefix
+$[0,i)$ therefore reads the first $\min\{m,\max\{0,i-m\}\}$ output bits
+in $\Tag B$, while a suffix $[i,4m+2)$ reads the first
+$\min\{m,\max\{0,3m+1-i\}\}$ output bits by reversing the part of
+$\Tag C$ it sees.
+
+Whenever the prefix sees the flag or any part of $\Tag C$ it already
+sees all of $\Tag B$, and whenever the suffix sees the flag or any
+part of $\Tag B$ it sees all of $\Tag C$. Thus both copies, where
+visible, must agree after reversal, and a visible flag must equal
+$0$, $1$ or $t\cdot\eta_*$ according to the pass, with $\eta_*$ read
+in full from the query. Once we have rejected every start with a disagreement, the factors in
+\cref{tab:sep-pieces} are determined entirely by the query and the
+public order of the records.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Part seen & Output information & Factor\\
+\midrule
+Whole record through $\#$ & check both copies & $\Rtest(t,\eta_*)$\\
+Prefix ending in $\Tag A$ & none & $1$\\
+Prefix ending in $\Tag B$ & initial part of $\Tag B$ & $\Rtest(t,v_{\Tag B})$\\
+Prefix ending at $\Tag F$ & full $\Tag B$ & $\Rtest(t,\eta_*)$\\
+Prefix ending in $\Tag C$ & full $\Tag B$, check $\Tag C$ & $\Rtest(t,\eta_*)$\\
+Prefix ending in $\Tag D$ & check both copies & $\Rtest(t,\eta_*)$\\
+Suffix starting strictly inside $\Tag A$ & check both copies & $\Rtest(t,\eta_*)$\\
+Suffix starting in $\Tag B$ & full $\Tag C$, check $\Tag B$ & $\Rtest(t,\eta_*)$\\
+Suffix starting at $\Tag F$ & full $\Tag C$ & $\Rtest(t,\eta_*)$\\
+Suffix starting in $\Tag C$ & reverse its suffix & $\Rtest(t,v_{\Tag C})$\\
+Suffix starting in $\Tag D$ & none & $1$\\
+Suffix consisting only of $\#$ & none & $1$\\
+Padding separators & none & $1$\\
+\bottomrule
+\end{tabular*}
+\caption{All record intersections at a fixed start for a query with
+a separator. A prefix through the last $\Tag D$ still lacks the separator.}
+\label{tab:sep-pieces}
+\end{table}
+
+Each remaining factor tests exactly the required output prefix on
+input $t$, so an actual match enables every indicated path. Conversely,
+if all the paths are enabled, they give the prescribed output bits at
+each address, and the checks ensure every other letter agrees as well.
+This equivalence holds even when an address occurs on several passes,
+since the product tests all its prescriptions on the same setting.
+The whole records form one interval of the list of $3M$ records,
+flanked by at most one proper suffix and one proper prefix. Thus each
+candidate start contributes one conjunction of the asserted form, and
+the entire tagged query costs at most three.
+
+\emph{Binary offsets.}
+Every possible start of a binary query of length $\ell>0$ has the
+form $5i+\phi$ with $i\ge0$ and $0\le\phi<5$. The number $j$ of codewords touched
+and the one-based position $\ell_{\rm last}$ of the last bit in the
+last codeword are given by
+\[
+       j=1+\lfloor(\phi+\ell-1)/5\rfloor,\qquad
+       \ell_{\rm last}=1+((\phi+\ell-1)\bmod5).
+\]
+In particular the last occupied codeword has index $i+j-1$ from zero,
+so the precise condition for the query to fit is
+\[
+  5i+\phi+\ell=5(i+j-1)+\ell_{\rm last}\le 5N_{\rm code}+\ell_{\rm pad}
+  \quad\Longleftrightarrow\quad
+  i+j\le N_{\rm code}+\ind\{\ell_{\rm last}\le\ell_{\rm pad}\}.
+\]
+For each offset we therefore read $\ell_{\rm last}$ from
+\cref{tab:binary-offsets} and search the $N_{\rm code}$ tagged letters with one
+additional separator exactly when $\ell_{\rm last}\le\ell_{\rm pad}$.
+This is valid because the final $\ell_{\rm pad}$ zeros are the corresponding
+prefix of the separator code, even if the entire query lies within those
+zeros.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}c@{\qquad}ccccc@{}}
+\toprule
+$\phi$ versus $\ell\bmod5$&0&1&2&3&4\\
+\midrule
+0&5&1&2&3&4\\
+1&1&2&3&4&5\\
+2&2&3&4&5&1\\
+3&3&4&5&1&2\\
+4&4&5&1&2&3\\
+\bottomrule
+\end{tabular}
+\caption{Last position $\ell_{\rm last}$ for every initial offset and length residue.}
+\label{tab:binary-offsets}
+\end{table}
+
+For each offset we enumerate the strings of $j$ tagged letters whose
+codewords agree with every visible bit of the query, as in
+\cref{tab:binary-ends}. A fully visible codeword must decode uniquely
+by \cref{tab:binary-code}, and if it fails to decode we discard the
+offset. For $j\ge2$ the first codeword is full precisely when
+$\phi=0$ and the last precisely when $\ell_{\rm last}=5$.
+For $j=1$ we try each letter agreeing with the entire observed
+fragment just once, since the two ends belong to the same codeword.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Codewords touched & Completion rule & Maximum\\
+\midrule
+$j=1$ & match positions $\phi+1$ through $\ell_{\rm last}$ of one letter & $11$\\
+$j\ge2$, both ends full & decode all codewords & $1$\\
+$j\ge2$, first partial only & match its suffix, decode the rest & $11$\\
+$j\ge2$, last partial only & match its prefix, decode the rest & $11$\\
+$j\ge2$, both partial & match both ends, decode the interior & $11^2$\\
+\bottomrule
+\end{tabular*}
+\caption{Possible tagged completions at a fixed binary offset.}
+\label{tab:binary-ends}
+\end{table}
+
+Every binary match supplies one of these tagged strings, using the
+extra separator for the final incomplete codeword if needed. Conversely,
+a tagged match starting at $i$ gives a binary match at $5i+\phi$,
+since all visible bits agree by the completion rule and the length
+condition keeps the match inside $x_s$. The five offsets, at most
+$11^2$ completions per offset and at most three conjunctions per
+completion give at most $5\cdot11^2\cdot3=1815$ conjunctions in all.
+No choice in the list of conjunctions depends on the setting at which
+we evaluate them.
+\end{proof}
+
+\subsection{Correlation with switch parity}
+
+By \eqref{eq:parity} it suffices to bound the correlation of the
+approximant with $\chi(s)=(-1)^{\sum_{j,v}s_{j,v}}$ over all settings.
+We estimate this correlation by counting the profiles of the surviving
+terms.
+With $P,d,\sigP$ as in \eqref{eq:margin}, form $\zs$ by
+\eqref{eq:substitution} using \cref{lem:all} for every query.
+We keep a separate variable for each edge and retain powers on repeated
+edges, imposing the switch relations only on evaluation at $z(s)$.
+Removing the fixed sign in \eqref{eq:parity} gives the polynomial
+\[
+           \Psi(z)=(-1)^S\sigP(\zs(z))=\sum_\alpha\widehat\Psi(\alpha)z^\alpha,
+\]
+so that $\chi(s)\Psi(z(s))\ge2\gamma$ for every setting, while the
+bound preceding \eqref{eq:joint} with $\Jbin$ alternatives gives
+$\abs{\Psi(z)}\le C_{\Jbin}^d$ on the unit edge polydisc.
+Averaging $\abs{\Psi(z)}^2$ over the torus kills the terms with nonzero
+frequency $\alpha-\beta$, so $\sum_\alpha\abs{\widehat\Psi(\alpha)}^2
+\le C_{\Jbin}^{2d}$.
+
+Only exponents in the finite support of $\Psi$ can contribute to the
+correlation, and we restrict all sums over $\alpha$ to that support. For such an exponent let $\mathcal E_\alpha$
+be the set of settings enabling it and write
+$\Sigma_\alpha=\sum_{s\in\mathcal E_\alpha}\chi(s)$.
+We have $\Sigma_\alpha^2\le\abs{\mathcal E_\alpha}$ whether or not
+the exponent misses a switch. In the first case, flipping a missing
+switch pairs terms of opposite signs, while in the second every switch
+has a required value and $\mathcal E_\alpha$ is empty or a singleton. With $\abs V=mM=2S$,
+$\abs\List=3M$ and $\nu=6\Jbin d$ in \eqref{eq:profiles}, \cref{lem:flow}
+allows at most one enabled exponent per setting per profile, giving
+\[
+ \sum_\alpha \Sigma_\alpha^2\le\sum_\alpha\abs{\mathcal E_\alpha}
+       \le2^S\prf_d,\qquad
+ 2\gamma\,2^S\le\sum_s\chi(s)\Psi(z(s))
+       =\sum_\alpha\widehat\Psi(\alpha)\Sigma_\alpha .
+\]
+Applying Cauchy--Schwarz to the second sum, squaring and dividing by
+$2^S$ gives
+\begin{equation}\label{eq:binineq}
+             4\gamma^2\,2^S\le C_{\Jbin}^{2d}\binom{\types+\nu}{\nu}.
+\end{equation}
+
+\paragraph{Constants.}
+Our choice $m\ge3$ gives $3M\le2S$ and $S\ge12$, so the number
+of signed endpoint types satisfies $\types\le8S+4\le9S$.
+For $\gamma\ge2^{-n/1440}$ we have $\gamma^4 2^S\ge1$ by $n<360S$
+in \eqref{eq:sizebin}, so $4\gamma^2 2^S\ge2^{S/2}$ and its twelfth
+power is at least $2^{6S}$.
+
+When $\nu\le S$ we estimate the number of profiles by applying the
+binomial theorem twice, bounding $\binom{120}i\le120^i$ in the second expansion
+and summing a geometric series to get
+\[
+ \binom{\types+\nu}{\nu}\le 2^{8\nu}(1+1/256)^{\types+\nu},\qquad
+ (1+1/256)^{120}\le\sum_{i=0}^{120}(120/256)^i<2.
+\]
+Since $\types+\nu\le10S$, raising \eqref{eq:binineq} to the twelfth
+power and using $C_{\Jbin}\le2^{\Jbin+7}$ yields
+\[
+    6S\le96\nu+S+24(\Jbin+7)d,\qquad
+    5S\le(576\Jbin+24(\Jbin+7))d=1{,}089{,}168\,d .
+\]
+The resulting estimate $S<2^{18}d$ also holds when $\nu>S$, since
+in that case $S<6\Jbin d=10{,}890d$ directly from the definition of $\nu$.
+In both cases $n<360S<360\cdot2^{18}d<10^8d$,
+so \eqref{eq:costs} gives the bounds of \cref{thm:main} for $n\ge1680$,
+$\gamma\ge2^{-n/1440}$ and $c=10^{-8}$.
+
+At error $1/3$ the advantage is $1/6$, which meets this condition for
+$n\ge4320$ since $2^{-n/1440}\le1/8$. For every $1\le n<4320$ both
+parities occur, so $d\ge1>10^{-8}n$ and \eqref{eq:costs} gives the same
+conclusion over the remaining range.
+
+\section{Query procedures and acceptance probabilities}\label[appendix]{app:procedures}
+
+We prove \eqref{eq:costs} by giving an exact reconstruction tree, simulating
+it in the two probabilistic models and then representing the probability
+of any decoded bit by a bounded polynomial.
+
+\paragraph{Reconstruction and simulation.}
+The extension argument of Skiena and Sundaram~\cite[proof of Theorem~2]{SS}
+recovers the whole word by first extending a known substring to the right
+until the word is complete or neither extension is possible. When $n=0$ there is nothing to learn,
+and otherwise a query for $0$ gives us a one-bit substring, namely $0$ on a
+hit and $1$ on a miss. Given a known substring $v$ shorter than $n$, we
+test $v0$ and, if necessary, $v1$, extending by the first success.
+If both fail, every occurrence of $v$ ends at the right boundary since
+an earlier end would allow a right extension. The resulting unique suffix
+can be extended to the left by asking whether $0v$ occurs, prepending
+zero on a hit and one on a miss. The new suffix is again unique because
+any other occurrence would give a second copy of $v$.
+
+Without a double failure the cost is at most $1+2(n-1)$, and with $j\ge1$
+bits remaining at the first double failure we use at most
+\[
+                1+2(n-1-j)+2+j=2n+1-j\le2n
+\]
+queries. This count holds on any answer array, so evaluating $g$ on the
+result gives the deterministic bound in \eqref{eq:costs}. A randomized
+algorithm can run this tree, while a quantum algorithm can simulate any
+finite mixture of trees by measuring a superposition with amplitudes
+equal to the square roots of the tree probabilities. It then runs the
+selected tree by querying with target zero and measuring the answer bit
+at each step, proving the comparisons among the three costs.
+
+\paragraph{Quantum procedures.}
+A measurement history specifies a branch of the computation, which
+we describe by an unnormalized state vector. Each input-independent
+operation is an instrument, a finite family of matrices $(K_i)_i$ with
+$\sum_i K_i^\dagger K_i=\iden$. On a vector $v$, outcome $i$ produces
+$K_i v$, whose squared norm is the probability of that branch, since for
+$v\ne0$ it is $\|v\|^2$ times the conditional probability on $v/\|v\|$
+and zero vectors remain zero. The matrix identity preserves total mass
+and includes unitary operations and projective measurements as special
+cases. For example, measuring the candidate before verification means
+applying its basis projectors and using the resulting index in a
+full-word query.
+
+Conversely, the same identity makes $v\mapsto\sum_i\ket i\otimes K_i v$
+an isometry, which we can extend to a unitary on a larger space by
+completing orthonormal bases. With the new register initialized to zero,
+applying this unitary and measuring the register realizes exactly the
+stated branches. We can also keep each outcome in a separate register
+and control subsequent operations on the stored history, deferring all
+measurements to the end. At each query we route the appropriate registers
+to the oracle and give halted branches a target $(\ket0+\ket1)/\sqrt2$,
+which either answer leaves invariant. This padding extends the fixed-length
+success bound of Farhi et al.~\cite{FGGS} to adaptive bit-query algorithms.
+It also lets us simulate queries with known constant answers, including
+empty words and out-of-range intervals in versions of the anchored oracle
+that allow them. We supply the known answer locally and send a valid
+query with the invariant target. For polynomials the corresponding
+operation is substitution of the constant in the extra coordinate, which
+preserves the range bound on the entire Boolean cube.
+
+\paragraph{Acceptance probabilities.}
+A predicate determined by $g$ can be decoded from any correct output,
+with an arbitrary extension of the decoder to other outputs. If a budget
+is guaranteed only on valid inputs, we truncate branches just before
+they would exceed it, preserving the output law on valid inputs.
+The probability of reporting one then satisfies both inequalities of
+\eqref{eq:promise} once we represent it by a polynomial on the entire
+cube. For a deterministic tree we put the decoded bit at each leaf
+and combine the two subtree polynomials at query $w$ as
+$(1-y_w)P_{\rm no}+y_wP_{\rm yes}$. Induction bounds the degree by the
+depth, and averaging over the trees preserves this bound.
+
+For quantum procedures the polynomial method of Beals et al.~\cite{BBCMW}
+applies to unnormalized amplitudes, which start as constants and retain
+their degree bound under multiplication by a fixed matrix. Each query
+increases the degree by at most one, since the new amplitude at
+$(w,i,b)$ is
+\[
+                   (1-y_w)v_{w,i,b}+y_wv_{w,1-i,b}.
+\]
+On every branch of a procedure using at most $T$ queries, the terminal
+amplitudes therefore have degree at most $T$. Summing their squared moduli
+over accepting basis states and measurement histories gives a real
+polynomial of degree at most $2T$ in the answer bits. Since the oracle
+acts by a permutation on every Boolean array, total mass is always one
+and the polynomial takes values in $[0,1]$ on the whole cube. This proves
+\eqref{eq:costs}, with the exact reconstruction tree ensuring the existence
+of all the minima.
+
+\paragraph{Alignment in the earlier encoding.}
+For this comparison we follow Cleve et al.~\cite[arXiv:1204.4691v1,
+Appendix~B.2]{CIL} and write $N=2^k$ for the hidden length, indexing
+from zero. Their encoding joins the blocks $B(i)B(i)^R\sharp x_i$ in
+order with $\sharp\sharp$ between consecutive blocks, where $B(i)$ is
+the $k$-bit address, $R$ denotes reversal and $\sharp=1^{10k}$.
+The proposed simulation calls for each nonconstant word reply to be
+a single interval equality or its complement.
+For $N=4$ the address pair $B(2)B(2)^R=1001$ ends in $001$, so the
+following marker supplies a match for $00\sharp1$ on every input.
+Extending this query by one more $1$ gives $00\cdot1^{22}$, whose reply
+is $x_0\lor x_2$. Only the address pairs $0000$ and $1001$ can supply
+the two zeros before such a run, and in either case the run reaches
+length $22$ exactly when the corresponding data bit is one. Neither an
+interval equality nor its complement can depend on bits zero and two
+without depending on bit one. For $N=8$ enumeration of all $256$ inputs
+gives a constant one for $00\sharp1$ and $x_0\lor x_1\lor x_4\lor x_6$
+for $00\cdot1^{33}$.
+
+Guarded delimiters appear to restore the intended correspondence.
+We concatenated the records
+\[
+      B(i)B(i)^R\,0\,1^{2k+1}\,00\,x_i\,00\,1^{2k+2}\,0
+\]
+and tabulated each occurring substring on all $2^N$ inputs.
+For $N=4,8$ respectively we found $12\,813$ and $445\,713$ distinct
+substrings including the empty word, and every reply was constant,
+an interval equality or its complement. Words absent from the entire
+list of encodings give constant zero. This finite check gives no proof
+for general $N$, and the examples for the printed encoding do not show
+that the asymptotic lower bounds are false.
+
+\section{Alignments of short queries}\label[appendix]{app:placements}
+
+\begin{proof}[Proof of \cref{lem:short}]
+We first locate the possible starts from the markers in the query, then
+show how to test all starts of each kind in \cref{tab:short-starts} without
+guessing a record. An empty product represents the constant one, which
+settles the empty query, and the disjunction over no terms represents
+the constant zero. For $0<\ell=\abs w<L$ we can search the doubled period
+$\rot_s\rot_s$ for a match on $[b,b+\ell)$ with $0\le b<L$, since these
+are precisely the circular placements available at either cut.
+
+\emph{Reading a fragment.}
+The first period consists of the gap $[0,G)$ and the records on
+$[G,L)$ in the prescribed address order. Within a record we can locate
+the raw bit with index $u$ in field $j$ by counting the preceding
+complete groups of $k-1$ bits, which gives offset
+\[
+                jF+\Delta+u+\lfloor u/(k-1)\rfloor,\qquad 0\le u<B.
+\]
+Thus the layout distinguishes raw bits from inserted zeros and markers
+even when a query cuts a marker or ends at an inserted zero. For a given
+offset we check all visible marker bits and inserted zeros against this
+layout, rejecting a disagreement. The remaining raw bits in each record
+form a contiguous fragment of the binary spelling of $W_t$, because
+the layout preserves their order and we have removed only intervening
+symbols. In a nonempty fragment the first and last letters may be
+partial, but every letter strictly between them is given in full.
+We try every completion of the two ends consistent with the visible
+bits, choosing only once if both ends lie in the same letter. This
+costs at most $q^2$ choices, or at most $q$ for a prefix or suffix
+since one end is then a letter boundary.
+
+\emph{Recognizing markers.}
+A complete marker in $w$ is a contiguous copy of one of
+$\Box_*,\Box_0,\ldots,\Box_r$, including its initial and terminal zeros.
+A $\Delta$-bit word with an unused tag is not a marker.
+In any match the run of $k$ ones in a complete marker of $w$ coincides
+with the run of a marker in the text, so the two markers agree in start and type. Conversely,
+each text marker wholly covered by a match gives such a copy in $w$.
+Partial markers at the ends of a query give no extra choices once the
+layout is known, since their visible bits are checked like all other
+marker bits.
+
+If $w$ has no complete marker, a match seeing only public bits can
+be decided by searching the fixed template with all variable positions
+masked by a symbol outside $\bits$. A match seeing a variable bit can
+see raw bits of just one field, since the marker of the later of any
+two fields would lie wholly between the two raw bits. That field is
+intermediate, so both adjacent markers belong to the same record,
+and the match cannot extend past either marker. At any such offset passing the layout checks, extend the visible
+raw bits to any consistent word of $m$ letters. By \cref{lem:window} this word occurs at the given field
+in some record of every setting, and the surrounding marker fragments
+and inserted zeros there are exactly the ones already checked. The
+existence of a match in either of these first two rows is therefore
+constant, even if many offsets work.
+
+\emph{Locating the starts.}
+A reserved marker $\Box_*$ at offset $i$ of $w$ forces
+$b+i\equiv0\pmod L$, so the start is unique in $[0,L)$ and two such
+markers preclude a match. Suppose henceforth that $w$ contains at
+least one complete ordinary marker and no complete reserved marker.
+Since a match with $b+\ell\ge L+\Delta$ would contain the entire
+reserved marker at $L$, we have $b+\ell<L+\Delta\le L+G$.
+Thus every complete ordinary marker of a match lies in the first list
+of records, even if the match extends beyond that list.
+
+For a start $b<G$, reaching any complete ordinary marker entails seeing
+all of $\Box_0$ at $G$, so this must be the first complete marker in
+the query. Likewise, when $b+\ell>L$, the match begins at or before an
+ordinary marker and continues past the last record, exposing all of
+$\Box_r$ at $L-F$. These are the only ways for a match to meet the
+gap. A start at $0$ would expose $\Box_*$ before reaching any ordinary
+marker, so the first and last complete marker offsets $i,i'$ in $w$ give
+\[
+       b=G-i\quad\text{if }0<b<G,\qquad
+       b=L-F-i'\quad\text{if }L-\ell<b<\min\{L,L+\Delta-\ell\}.
+\]
+Each range yields at most one start, and a match in both ranges must
+give the same start by both formulas. We check these ranges and reject
+any candidate that disagrees with the visible gap or other public bits.
+
+All remaining placements satisfy $G\le b$ and $b+\ell\le L$, so even
+equality at either boundary leaves the entire query inside the record
+list. An ordinary marker $\Box_j$ at offset $i$ now forces
+\[
+          \phi=(b-G)\bmod\recwidth=(jF-i)\bmod\recwidth,
+\]
+where the residue lies in $[0,\recwidth)$. Different residues would
+rule out this entire class, so we may assume that every complete marker
+gives the same $\phi$ and distinguish the following two cases.
+
+\emph{One record.}
+When $\phi+\ell\le\recwidth$, the query fits at this offset in every
+record, and we apply the layout checks and completions described above
+just once. We keep all visible address and terminal bits in the raw
+fragment, since the choice of record must witness these bits together
+with the intermediate ones. An empty fragment needs only the layout checks, while for each
+nonempty completion \cref{lem:window} tests occurrence at the prescribed
+offset in some $W_t$ by a constant or one path.
+Every match supplies a completion, and any witness to
+the window test supplies a record with the required visible bits, so
+this entire class costs at most $q^2$ monomials.
+
+\emph{Several records.}
+When $\phi+\ell>\recwidth$, the relative offset of query bit $i$ in
+its record is $(\phi+i)\bmod\recwidth$, independent of the record
+at which the query starts. If none of the covered positions is variable, a public search suffices,
+so assume otherwise and choose the first variable position $i$.
+If $\phi+i<\recwidth$, the chosen bit lies in the first record met by
+the query. This includes $\phi=0$, when the query covers that record
+in full. Since the query continues into the next record and the chosen
+bit precedes the final field, we see the entire terminal wire and recover
+$t$ by applying $\rho^{-1}$. If $\phi+i\ge\recwidth$, the query enters
+the chosen record from the preceding one and the bit follows its initial
+field, so we read $t$ directly from that field. Either way the address has
+a unique record start $b_t$ in the first list, so the only candidate is
+\[
+                    b=b_t+((\phi+i)\bmod\recwidth)-i .
+\]
+We check the range, offset and public positions of this candidate
+before testing any paths.
+
+\emph{Testing an absolute start.}
+In each remaining case the query meets the gap or crosses a record
+boundary. The whole records it covers form an interval of the doubled
+address list, since any intervening record must also be covered and the
+gap contributes only a public check. At the ends there can also be
+a proper suffix and a proper prefix, possibly of the same record on
+successive turns.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Part of the list & Possible completions & Required piece\\
+\midrule
+Whole records & all letters fixed & one interval of complete paths\\
+Proper suffix with variable data & first letter only & path ending at $\rho(t)$\\
+Proper prefix with variable data & last letter only & path starting at $t$\\
+Proper suffix or prefix, public only & none needed & empty product\\
+\bottomrule
+\end{tabular*}
+\caption{Tests at a fixed circular start after checking the public bits.
+Here $t$ is the address of the indicated boundary record.}
+\label{tab:short-pieces}
+\end{table}
+
+\Needspace{5\baselineskip}
+At a fixed start we know the address of every record, so each factor
+in \cref{tab:short-pieces} must test the fragment on that particular
+route. We compare all visible public bits, including gap bits and both
+end fields wherever present, rejecting a mismatch before constructing
+the paths. A whole record specifies the complete path of its address
+by \cref{lem:window}, since the first window is the address itself.
+For a proper prefix reaching a variable bit, the visible letters include
+all of $t$ and at least part of the next field, so the completed path
+also begins at $t$. A proper suffix reaching a variable bit contains
+the entire final field, and the completed path ends at $\rho(t)$.
+Each layer is a bijection, hence the only input that can follow this
+enabled path to $\rho(t)$ is $t$, using the common permutation on
+$\settings$. A partial record with no variable bits has already been
+checked against its public address and terminal wire.
+
+Consequently a match enables the product of the indicated factors when
+we complete the boundary letters with their actual values. Conversely,
+a product equal to one forces every tested fragment on its own route,
+which together with the public checks gives the match at $b$.
+The two partial records cost at most $q$ choices apiece, giving
+at most $q^2$ products of at most three pieces at each fixed start.
+Without a reserved marker only the single class avoiding the gap and
+the two possible starts meeting the gap need be combined. Taking their disjunction
+gives the claimed $3q^2$ bound, with all terms chosen from $w$, the
+layout and $\rho$ before the setting is known.
+\end{proof}
+
+\section{Fitting the permutation network}\label[appendix]{app:parameters}
+
+We first show that the three estimates in \eqref{eq:rates} suffice for
+the degree bound, then choose the address length and number of stages
+to meet them at every sufficiently large $n$. We keep the choices $\tau=1-2a$, $h=\lceil8/\tau\rceil$, $q=2^h$,
+$J=3q^2$ and $c_a=\tau^2/(6J\,128^2)$ from the introduction, so all
+five quantities depend only on $a$.
+
+\subsection{How many settings are needed}
+
+Fixing the permutation costs at most $\log(M!)$ bits out of the
+$S\log(q!)$ available at the switches. Using $q!\ge(q/\mathrm e)^q$ and $h\ge8/\tau$ gives
+\[
+           \log(q!)\ge qh-2q\ge qh(1-\tau/2).
+\]
+Using $2a=1-\tau$ to compare this rate with the last estimate in
+\eqref{eq:rates}, we have
+\[
+      2(a+3\tau/16)(1+\tau/16)
+                =(1-5\tau/8)(1+\tau/16)\le1-\tau/2 .
+\]
+Consequently $S\log(q!)\ge(a+3\tau/16)n$, and fixing the permutation
+loses at most $\log(M!)\le M\log M\le\tau n/16$ bits, giving the
+promised $(q!)^S/M!\ge2^{(a+\tau/8)n}$.
+
+For $d\le c_an$ there are too few profiles to account for all these
+settings. We have $\nu=6Jd\le(\tau/128)^2 n$, so the term of order
+$\nu$ in $(1+\tau/128)^{\types+\nu}$ gives, using $\types\le3n$,
+\[
+   \log\prf_d\le2\left((\types+\nu)\frac{\tau}{128}
+                  +\nu\frac{128}{\tau}\right)\le10\tau n/128 .
+\]
+Here we used $\ln(1+x)\le x$ and $\ln(1/x)\le1/x$ for $x=\tau/128$.
+The polydisc bound contributes at most
+$d\log C_J\le3\nu\le3\tau n/128$ since $C_J\le2^{J+7}$, and hence
+$\log(\prf_d C_J^d)\le13\tau n/128<\tau n/8$.
+
+\subsection{Filling a period}
+
+We first fit enough stages to keep the loss from fixing the permutation
+small, then use the remaining space for extra stages. The marker tags
+and the zeros inserted in each field enter through the choices
+\[
+ r_{\min}=\lceil128/\tau\rceil,\quad k=h+r_{\min}+3,\quad
+ \Delta=2k+2,\quad m_0=\lfloor r_{\min}\Delta/h\rfloor+1 .
+\]
+With the field length $F(m)$ from \eqref{eq:dimensions}, take the
+starting length
+\begin{equation}\label{eq:threshold}
+               n_0(a)=2\big(q^{m_0}(r_{\min}+1)F(m_0)+\Delta\big)+1 .
+\end{equation}
+This threshold is large even for $a$ close to zero. Since $h\ge9$ and
+$r_{\min}\ge129$, we have $\Delta\ge284$ and
+$hm_0>r_{\min}\Delta\ge129\cdot284>36000$, so $n_0(a)>2^{36000}$.
+For $n\ge n_0(a)$ choose the largest $m$ with
+$q^m(r_{\min}+1)F(m)+\Delta\le L=\lfloor(n-1)/2\rfloor$, which exists
+since $m_0$ fits and the left side grows without bound.
+Because $B=hm\ge r_{\min}\Delta$ and $k-1\ge r_{\min}$, the marker and
+inserted zeros each cost at most $B/r_{\min}$ bits per field, giving
+$F=F(m)\le B(1+2/r_{\min})$.
+
+With $M=q^m$, the largest $r$ satisfying $M(r+1)F+\Delta\le L$
+has $r\ge r_{\min}$ and leaves a gap $G\ge\Delta$. Since
+$F(m+1)\le2F$ by \eqref{eq:dimensions}, the failure of $m+1$ to fit
+bounds $r$ and hence the number of tags by
+\begin{align*}
+       M(r+1)F&\le L-\Delta<qM(r_{\min}+1)F(m+1)\le2qM(r_{\min}+1)F,\\
+       r+2&\le4q(r_{\min}+1)\le4q\,2^{r_{\min}}=2^{k-1}.
+\end{align*}
+Thus there are enough distinct tags for all $r+2$ markers, including
+the reserved one.
+
+The failure of $r+1$ to fit gives $L\le M(r+2)F+\Delta-1$, which
+together with $1\le\kappa=n-2L\le2$ and $\Delta\le MF$ yields
+\begin{align*}
+     2MrB\le n&\le2M(r+3)F\\
+               &\le2MrB(1+3/r_{\min})(1+2/r_{\min})\le2MrB(1+\tau/16),
+\end{align*}
+since $5/r_{\min}+6/r_{\min}^2\le8/r_{\min}\le\tau/16$. This proves the last two
+bounds of \eqref{eq:rates} because $MrB=qhS$ and
+$M\log M=MB\le n/(2r)\le\tau n/16$. Finally $qS=Mrm\ge4M\ge2M+2$,
+so the number of signed endpoint types satisfies
+$\types=2(qS+2M+2)\le4qS\le2n$, completing the parameter choice.
+
+\section{Recovery estimates and small advantages}\label[appendix]{app:trade}
+
+We give two randomized counterparts to the quantum algorithm, prove the
+dictionary bound used for its converse and then invert the success
+estimates to obtain query bounds.
+
+\subsection{Randomized recovery at a fixed budget}\label[appendix]{app:randomized}
+
+For $1\le T\le n$ the tail bound of Iwama, Teruyama and
+Tsuyama~\cite[Theorem~3]{ITT} lets us attain the leaf bound $2^{T-n}$
+in \cref{sec:budget} up to an absolute factor. Fixing the failure probability to a
+constant and stopping at the resulting cap gives constant success with
+at most $n+C_0$ queries for some absolute integer $C_0$.
+If we simulate all replies after the first $T$ queries by independent
+fair bits, each successful transcript is preserved with probability at
+least $2^{T-n-C_0}$, giving success of order $2^{T-n}$.
+
+By starting with a guessed prefix we can dispense with the tail bound
+and account explicitly for the loss due to repetitions. For $1\le T<n$ we guess a uniform prefix of
+length $n-T$ without testing it and use the $T$ queries to extend
+the guess. At each step we test the current word followed by zero
+and append zero on a hit and one otherwise. If the guess is the true
+prefix and it is unique, every extension is correct since only the
+first position is possible.
+
+The words with a repeated prefix form a small exceptional set. Each
+of the $T$ other starts forces $n-T$ bits in order, even with overlap,
+leaving at most $T2^T$ such words. This set contains $0^n$, so we can mix the extension
+strategy with a uniform guess from this set in the ratio $1:T2^{2T-n}$.
+The first strategy achieves at least $2^{T-n}$ off the set and the second
+at least $1/(T2^T)$ on it, giving every word success at least
+$2^{T-n}/(1+T2^{2T-n})$. The ratio to the leaf bound therefore tends
+to one whenever $T2^{2T-n}=o(1)$, in particular uniformly for
+$1\le T\le(1/2-\delta)n$ with any fixed $0<\delta<1/2$.
+
+\subsection{Encoding the repeated words}\label[appendix]{app:forest}
+
+\begin{proof}[Proof of \cref{lem:dict}]
+We bound the number of repeated words in a uniform random input and
+then count the dictionaries needed for at least half the inputs.
+Two length-$\ell$ substrings at specified distinct starts agree with
+probability $2^{-\ell}$, since revealing bits in order forces every bit
+of the later copy to equal a previously revealed bit, even with overlap.
+Counting pairs of occurrences therefore bounds the expected number of
+distinct repeated words of length at least $\repL$ by
+\[
+             \sum_{\ell\ge\repL}n^2 2^{-\ell}
+                       =2n^2/2^{\repL}\le T/(2U),
+\]
+so at least half the inputs have at most $\repK=\lfloor T/U\rfloor$
+such words by Markov's inequality.
+
+The repeated words form a forest rooted at words of length $\repL$,
+with children given by one-bit right extensions in the dictionary. Every longer repeated word has its prefix in the forest,
+so the roots and the two child indicators at each node determine all
+long dictionary words. We record the roots by a multiset of size $\repK$
+drawn from the $2^{\repL}$ words and one padding symbol.
+Starting with the roots in lexicographic order, we process a queue,
+writing the two child bits at each node and appending the indicated
+children in order. The decoder stops when the queue is empty, so we
+may pad this record to $2\repK$ bits, giving at most
+$\binom{2^{\repL}+\repK}{\repK}4^{\repK}$ dictionaries including the empty forest.
+
+For this count and the active-vector count in \eqref{eq:howmany} we use
+the binomial theorem with argument $1/u$ to obtain
+\begin{equation}\label{eq:countscale}
+  \binom{p}{j}\le(1+1/u)^{p}u^j\le4^{p/u}u^j
+                                  \qquad(u\ge1,\ 0\le j\le p).
+\end{equation}
+Since $2^{\repL}+\repK\le9TU^3$, taking $u=U^3$ bounds the number of
+dictionaries by $4^{9T}U^{3\repK}4^{\repK}\le2^{23T}$, where $\log U\le U$
+and $U\repK\le T$. The largest class among the selected inputs therefore
+contains at least $2^{n-1-23T}$ words with a common dictionary.
+\end{proof}
+
+\subsection{From success to query complexity}\label[appendix]{sec:trade}
+
+For \cref{thm:upper} we need recovery with probability $2\gamma$,
+since one more query verifies the candidate and gives advantage
+$\gamma$ for every predicate by returning a fair bit on a miss.
+No queries are needed for $n=0$, so throughout the proof we take
+$n\ge1$ and use the parameters $\lambda,\urec$ defined before \cref{thm:upper}.
+
+\paragraph{Randomized upper bound.}
+The decision strategy of Bun and Voronova~\cite[full version, Appendix~A.2]{BV}
+learns a substring, guesses its placement and the remaining bits and
+verifies the whole word. If the learned substring has length $\ell$
+and occurs only once, uniform guesses of the start and the missing bits
+recover the correct word with probability $2^{-n+\ell}/(n-\ell+1)$, losing a factor of
+order $n$ for fixed $\ell$. Near the guessing threshold this placement
+factor prevents that argument from giving the stated uniform bound,
+since at $\gamma=2^{-n+1}$ a fixed $\ell$ gives only
+$O(2^{-n}/n)$ in the unique-occurrence case. By guessing first, we can
+extend on a hit without guessing any position.
+
+For $j=\max\{0,\lceil\log(2\gamma 2^n)\rceil\}\le n$ we test a uniform
+random word of length $n-j$, which hits with probability at least
+$2^{-(n-j)}\ge2\gamma$ since the prefix would work. On a miss we
+return any word for reconstruction or a fair bit for prediction.
+On a hit we recover $x$ with certainty by extending first to the right
+and then to the left if necessary, as in \cref{app:procedures}, which
+also works from the empty word. Without a double failure the extension
+costs at most $2j$ queries, and with $i\ge1$ bits remaining at a double
+failure it costs at most $2(j-i)+2+i\le2j+1$. Including the initial
+test, the cost is at most $2j+2\le5(1+\lambda)$ since $j\le2+\lambda$
+and $\lambda\ge1$.
+
+\paragraph{Quantum upper bound.}
+The gain over exact recovery matters only when $n$ is large relative to
+$\lambda$. For $n/\lambda\le2^{20}$ the exact algorithm suffices, since
+$\urec=\log(2+n/\lambda)\le21$ gives
+$2n\le2^{21}\cdot21\lambda/\urec$. Otherwise we choose
+$T=\lceil8\lambda/\urec\rceil$ so that
+$1\le T\le8\lambda+1\le9\lambda<n/16$ and
+\[
+     \frac{n}{64T}\ge\frac{n}{576\lambda}\ge\sqrt{2+n/\lambda},
+\]
+where the last inequality uses $n/\lambda\ge2\cdot576^2$ and
+$2+n/\lambda\le2n/\lambda$. By \eqref{eq:recovery} the algorithm of
+\cref{sec:twoends} therefore achieves success at least
+\[
+        2^{-n}(2+n/\lambda)^T=2^{-n+T\urec}\ge2^{-n+8\lambda}\ge2\gamma .
+\]
+The cost including verification is at most $2+8\lambda/\urec$, and the
+acceptance polynomial from \cref{app:procedures} gives the degree bound
+with range $[0,1]$ on the whole cube.
+
+\paragraph{Matching reconstruction lower bounds.}
+When $2\gamma>2^{-n}$ the budget $T$ is at least one because any
+zero-query distribution assigns some word probability at most $2^{-n}$.
+The randomized lower bound follows from the leaf count, which gives
+$2\gamma 2^n\le2^T$ and therefore $\lambda=O(T)$. For a quantum
+algorithm with $T\le n$,
+\eqref{eq:recovery} gives $\lambda\le C_1T\log(2+n/T)$ for an absolute
+constant $C_1$, and this also holds for $T>n$ since $\lambda\le n+1$.
+
+The inversion in \cref{sec:interval}, with $T$ in place of
+$d$, gives $\lambda/T=O(\urec)$. Thus the quantum cost is
+$\Omega(1+\lambda/\urec)$, matching the upper bound whenever the target
+success exceeds that of uniform guessing.
+
+\section{Prefix algorithms and unions of intervals}\label[appendix]{app:prefix}
+
+We complete the proof of \cref{thm:interval} using only prefix queries,
+so the resulting bounds will also apply to several related families of
+allowed positions.
+
+\paragraph{Upper bounds with prefixes.}
+In the randomized algorithm of \cref{sec:trade} we test the guess as a
+prefix, accepting an empty guess without a query, and on a hit learn the
+successive bits by testing the known prefix followed by zero. For the
+quantum upper bound when $n/\lambda\le2^{20}$, learning all $n$ bits
+in this way from the empty prefix costs $O(\lambda/\urec)$ queries.
+
+When $n/\lambda>2^{20}$ we adapt the algorithm of \cref{sec:twoends}
+using only its right endpoints, with $T=\lceil8\lambda/\urec\rceil$ as
+in \cref{sec:trade} and $b=\lfloor n/(8T)\rfloor$. We partition the last
+$Tb$ positions into $T$ consecutive blocks of length $b$ and process
+them from left to right, superposing the $b$ prefixes $I=[1,i]$ ending
+in the current block with amplitude $1/\sqrt b$ each.
+The contraction in \eqref{eq:haar} now needs only the projection
+associated with the right endpoint, so we take
+\[
+ g_I(x')=b^{-1/2}(-1)^{Y_{I,x'_I}(x)}\psi_{j-1}(x'),
+ \qquad \opP_I=E_I(\iden-\mathsf X_i)/2 .
+\]
+Distinct right endpoints still give orthogonal ranges, and by induction
+the incoming amplitude depends only on candidate bits before the block.
+Flipping bit $i$ of the candidate therefore preserves this amplitude
+but changes a true prefix into a miss, so each projection contributes
+$-\psi_{j-1}(x)/\sqrt b$ at $x$ before the minus sign in \eqref{eq:haar}.
+The outgoing vector depends only on positions up to the end of the
+block, proving the induction and giving a gain of $\sqrt b$ per step
+without any exceptional words. Starting from the uniform candidate amplitudes, we obtain success at least
+$2^{-n}b^T\ge2^{-n+T\urec/2}\ge2\gamma$ since
+$b\ge n/(16T)\ge\sqrt{2+n/\lambda}$ by \cref{sec:trade}.
+Verification by a full prefix query gives the predicate algorithm,
+whose acceptance polynomial establishes the degree upper bound.
+
+\paragraph{Comparison with prefix results.}
+The exact quantum reconstruction algorithm of Xu, Zhang and
+Li~\cite[Theorem~2]{XZL} also fits this model, since a common prefix
+longer than $j$ is tested by equality on the first $j+1$ bits.
+Their algorithm uses $\lceil n/2\rceil$ queries, while for parity with
+prefixes at constant error Cornelissen et al.~\cite[Theorems~1 and~2]{CMPRS}
+proved linear quantum cost.
+
+The latter characterization also relates our result for all intervals
+to an optimization over nonzero odd functions on the sign cube,
+which change sign when all coordinates are negated.
+For each function, fix the bits outside an allowed set and take the
+standard deviation under uniform signs on the set. The ratio of its
+supremum norm to the largest such deviation over all sets and fixings,
+maximized over functions, gives the constant-error quantum cost of
+parity up to constants by their Theorem~1. Thus \cref{thm:interval}
+puts the optimum in their equation~(1) at $\Theta(n)$ for contiguous
+blocks.
+
+\paragraph{A fixed number of intervals.}
+Suppose a family contains all prefixes and each allowed set is a union
+of at most $k_{\rm int}$ intervals for a fixed $k_{\rm int}$, as for circular intervals
+with $k_{\rm int}=2$. The preceding algorithms still apply, and for the lower
+bounds we replace each reply by the product of the interval tests on
+its disjoint components. On a word the product gives the correct
+answer, and on every Boolean array of interval replies it still gives
+a bit, preserving the original bound off the promise. Substitution
+multiplies the degree by at most $k_{\rm int}$, giving the degree and quantum
+lower bounds, while testing components separately gives the randomized
+lower bound. Thus \cref{thm:interval} holds with constants depending
+only on $k_{\rm int}$.
+
+\Needspace{18\baselineskip}
+\section{Lean verification}\label[appendix]{app:lean}
+
+The ancillary files contain the Lean development behind \cref{tab:lean},
+a one-screen
+statement of the degree lower bound in \code{Theory/Statement.lean}
+and build instructions in \code{anc/README.txt}. The proof of
+\cref{thm:interval}, the inversion of the reconstruction bounds and the
+one-query predictor on the paired words are paper proofs.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{.43\linewidth}@{}}
+\toprule
+Paper result & Lean name & Formal scope\\
+\midrule
+\Cref{thm:main} & \code{theorem1} & Four bounds with explicit $c_a,n_0(a)$\\
+& \code{threshold\_gt} & $n_0(a)>2^{36000}$\\
+& \code{degreeLowerBound} & Degree lower bound in Mathlib terms\\
+\addlinespace
+\Cref{thm:recovery} & \code{theorem2} & Supremum, log estimate, \eqref{eq:recovery}, attaining algorithm for the lower guarantee and randomized ceiling\\
+\addlinespace
+\Cref{thm:upper} & \code{theorem3} & All five upper bounds, using different quantum algorithms\\
+\addlinespace
+\Cref{app:binary} & \code{theorem\_one} & Binary constants from $n=1680$\\
+& \code{constantError} & Error $1/3$ for every $n\ge1$\\
+\addlinespace
+\Cref{lem:short} & \code{SubstringCases.short} & $3q^2$ alternatives for short queries\\
+\Cref{lem:all} & \code{unanchored} & $1815$ conjunctions for all queries\\
+\bottomrule
+\end{tabular}
+\caption{Statements and reductions verified in Lean.}
+\label{tab:lean}
+\end{table}
+
+\section*{How this work was produced}\label[method]{sec:method}
+\addcontentsline{toc}{section}{How this work was produced}
+
+The results in this paper were obtained by an autonomous research system
+designed by the author. Within that system, OpenAI's Codex agent running
+the model GPT-6.3 Astra proposed and pursued research directions, found
+and proved the results, wrote the Lean 4 formalization and drafted the
+text. The author designed the system's architecture and its verification
+protocol, set its research priorities, selected the results reported
+here and directed the revision of the manuscript. The author read the
+complete manuscript and worked through the main arguments.
+\Cref{thm:main,thm:recovery,thm:upper} are formalized in Lean~4; the
+formalization is included as ancillary files and depends only on Lean's
+standard axioms. \Cref{thm:interval} is proved on paper only. The paper
+was then examined in separate adversarial reviews by models from a
+different developer, Anthropic's Claude Opus 5.5 and Claude Fable 5.2,
+which rebuilt the formalization, checked the arguments outside it,
+searched the literature for prior work and checked the attributions
+against the cited sources. The author takes full responsibility for the
+content of this paper.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}
