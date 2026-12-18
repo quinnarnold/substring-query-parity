@@ -37,6 +37,18 @@ The results were obtained by an autonomous AI research system designed by the au
 
 Cite as: Quinn Arnold, *Parity and reconstruction from substring queries*, Zenodo, 2026, [doi:10.5281/zenodo.25364395](https://doi.org/10.5281/zenodo.25364395). See also [`CITATION.cff`](CITATION.cff) or GitHub's "Cite this repository" button.
 
+```bibtex
+@misc{arnold2026substring,
+  author       = {Arnold, Quinn},
+  title        = {Parity and reconstruction from substring queries},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25364395},
+  url          = {https://doi.org/10.5281/zenodo.25364395},
+  note         = {Preprint. Code: https://github.com/quinnarnold/substring-query-parity}
+}
+```
+
 ## License
 
 The paper and its LaTeX source (`paper.pdf`, `tex/`) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Lean code (`lean/`) is licensed under the [Apache License 2.0](LICENSE).

@@ -19,6 +19,118 @@
     "Lean 4",
     "formal verification"
   ],
-  "version": "1.0",
-  "language": "eng"
+  "version": "1.0.1",
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "10.1145/502090.502097",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.4230/LIPIcs.TQC.2023.1",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/978-3-642-31155-0_34",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.4230/LIPIcs.TQC.2026.3",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1089/cmb.1995.2.333",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/s00222-024-01306-9",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1109/SFCS.1998.743486",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1103/PhysRevA.60.4331",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "arXiv:1808.00674",
+      "relation": "cites",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "10.26421/QIC14.5-6-4",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/s00037-015-0099-2",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/978-3-540-24749-4_10",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.4230/LIPIcs.STACS.2014.482",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.tcs.2023.114255",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1561/0400000107",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1145/1993636.1993643",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/s00037-013-0066-8",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.physa.2022.128372",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ],
+  "references": [
+    "Beals, Robert; Buhrman, Harry; Cleve, Richard; Mosca, Michele; de Wolf, Ronald. Quantum lower bounds by polynomials. Journal of the ACM, 2001. doi:10.1145/502090.502097",
+    "Bun, Mark; Voronova, Nadezhda. Approximate degree lower bounds for oracle identification problems. 18th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2023), 2023. doi:10.4230/LIPIcs.TQC.2023.1",
+    "Cleve, Richard; Iwama, Kazuo; Le Gall, François; Nishimura, Harumichi; Tani, Seiichiro; Teruyama, Junichi; Yamashita, Shigeru. Reconstructing strings from substrings with quantum queries. Algorithm Theory – SWAT 2012, 2012. doi:10.1007/978-3-642-31155-0_34",
+    "Cornelissen, Arjan; Mande, Nikhil S.; Patro, Subhasree; Raja, Nithish; Sanyal, Swagato. Quantum search with generalized wildcards. 21st Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2026), 2026. doi:10.4230/LIPIcs.TQC.2026.3",
+    "Skiena, Steven S.; Sundaram, Gopalakrishnan. Reconstructing strings from substrings. Journal of Computational Biology, 1995. doi:10.1089/cmb.1995.2.333",
+    "Becker, Lars; Klein, Ohad; Slote, Joseph; Volberg, Alexander; Zhang, Haonan. Dimension-free discretizations of the uniform norm by small product sets. Inventiones Mathematicae, 2025. doi:10.1007/s00222-024-01306-9",
+    "van Dam, Wim. Quantum oracle interrogation: getting all information for almost half the price. 39th Annual Symposium on Foundations of Computer Science (FOCS 1998), 1998. doi:10.1109/SFCS.1998.743486",
+    "Farhi, Edward; Goldstone, Jeffrey; Gutmann, Sam; Sipser, Michael. Bound on the number of functions that can be distinguished with k quantum queries. Physical Review A, 1999. doi:10.1103/PhysRevA.60.4331",
+    "Iwama, Kazuo; Teruyama, Junichi; Tsuyama, Shuntaro. Reconstructing strings from substrings: optimal randomized and average-case algorithms. 2018. arXiv:1808.00674",
+    "Ambainis, Andris; Montanaro, Ashley. Quantum algorithms for search with wildcards and combinatorial group testing. Quantum Information and Computation, 2014. doi:10.26421/QIC14.5-6-4",
+    "Belovs, Aleksandrs. Quantum algorithms for learning symmetric juntas via the adversary bound. Computational Complexity, 2015. doi:10.1007/s00037-015-0099-2",
+    "Ambainis, Andris; Iwama, Kazuo; Kawachi, Akinori; Masuda, Hiroyuki; Putra, Raymond H.; Yamashita, Shigeru. Quantum identification of Boolean oracles. STACS 2004, 2004. doi:10.1007/978-3-540-24749-4_10",
+    "Kothari, Robin. An optimal quantum algorithm for the oracle identification problem. 31st International Symposium on Theoretical Aspects of Computer Science (STACS 2014), 2014. doi:10.4230/LIPIcs.STACS.2014.482",
+    "Huang, Xiaowei; Zhang, Shihao; Li, Lvzhou. Quantum algorithms for learning hidden strings with applications to matroid problems. Theoretical Computer Science, 2024. doi:10.1016/j.tcs.2023.114255",
+    "Bun, Mark; Thaler, Justin. Approximate degree in classical and quantum computing. Foundations and Trends in Theoretical Computer Science, 2022. doi:10.1561/0400000107",
+    "Sherstov, Alexander A. Strong direct product theorems for quantum communication and query complexity. Proceedings of the Forty-Third Annual ACM Symposium on Theory of Computing (STOC 2011), 2011. doi:10.1145/1993636.1993643",
+    "Lee, Troy; Roland, Jérémie. A strong direct product theorem for quantum query complexity. Computational Complexity, 2013. doi:10.1007/s00037-013-0066-8",
+    "Xu, Yongzhen; Zhang, Shihao; Li, Lvzhou. Quantum algorithm for learning secret strings and its experimental demonstration. Physica A: Statistical Mechanics and its Applications, 2023. doi:10.1016/j.physa.2022.128372"
+  ]
 }
