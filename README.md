@@ -1,5 +1,7 @@
 # Parity and reconstruction from substring queries
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25364395.svg)](https://doi.org/10.5281/zenodo.25364395)
+
 **Quinn Arnold** · Bryant University
 
 [Paper (PDF)](paper.pdf) · [LaTeX source](tex/) · [Lean 4 formalization](lean/)
@@ -33,7 +35,7 @@ The results were obtained by an autonomous AI research system designed by the au
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff), or use GitHub's "Cite this repository" button.
+Cite as: Quinn Arnold, *Parity and reconstruction from substring queries*, Zenodo, 2026, [doi:10.5281/zenodo.25364395](https://doi.org/10.5281/zenodo.25364395). See also [`CITATION.cff`](CITATION.cff) or GitHub's "Cite this repository" button.
 
 ## License
 
